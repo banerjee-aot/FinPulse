@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinPulse UK — Private Banking, Wealth & Financial Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              black: '#000000',
+              beige: '#eaecdf',
+              lime: '#c6ef4e',
+              white: '#f6f7f7'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --surface-page: #eaecdf;
+      --surface-card: #f6f7f7;
+      --surface-elevated: #ffffff;
+      --text-primary: #000000;
+      --text-muted: #5c5e56;
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 10px 28px -14px rgba(24, 26, 18, 0.1);
+    }
+    .dark {
+      --surface-page: #090909;
+      --surface-card: #131412;
+      --surface-elevated: #1c1d1a;
+      --text-primary: #f6f7f7;
+      --text-muted: #9ca095;
+      --border-subtle: rgba(246, 247, 247, 0.09);
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 32px -14px rgba(0, 0, 0, 0.6);
+    }
+    body {
+      background-color: var(--surface-page);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .fp-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.5rem;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, background-color 0.25s ease;
+    }
+    .fp-card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.2);
+    }
+    .dark .fp-card-hover:hover {
+      border-color: rgba(198, 239, 78, 0.32);
+      box-shadow: 0 18px 36px -16px rgba(198, 239, 78, 0.16);
+    }
+    .fp-input {
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fp-input:focus {
+      outline: none;
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(198, 239, 78, 0.45);
+    }
+    .dark .fp-input:focus { border-color: #c6ef4e; }
+    .bank-card {
+      transform-style: preserve-3d;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+    .bank-card:hover {
+      transform: translateY(-4px) rotateX(2deg) rotateY(-2deg);
+      box-shadow: 0 20px 34px -16px rgba(0, 0, 0, 0.34);
+    }
+    /* Scroll reveal animations */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* 2D Static Blob SVG Petal Micro-Interactions */
+    .blob-petal {
+      transform-origin: 180px 150px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, filter 0.22s ease;
+      cursor: pointer;
+    }
+    .blob-petal:hover,
+    .blob-petal.is-active {
+      transform: scale(1.055);
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.16));
+    }
+    .blob-svg.has-hover .blob-petal:not(:hover):not(.is-active) {
+      opacity: 0.42;
+    }
+    /* Cursor click ripple */
+    .cursor-ripple {
+      position: fixed;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      border: 2px solid #c6ef4e;
+      background: rgba(198, 239, 78, 0.22);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(0.3);
+      animation: rippleOut 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes rippleOut {
+      0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.35); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2); }
+    }
+    /* Branded Reload / Transition Overlay */
+    #reloadOverlay {
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #reloadOverlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes spinRing {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes progressSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .loader-ring { animation: spinRing 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite; }
+    .loader-bar { animation: progressSweep 0.85s ease-in-out infinite; }
+    .privacy-blur {
+      filter: blur(8px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    input[type="range"].lime-slider { accent-color: #c6ef4e; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 120, 120, 0.3); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-brand-lime selection:text-brand-black">
+
+  <!-- ================= BRANDED RELOAD / TRANSITION OVERLAY ================= -->
+  <div id="reloadOverlay" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-brand-black/95 text-brand-white backdrop-blur-md">
+    <div class="relative flex h-20 w-20 items-center justify-center">
+      <div class="loader-ring absolute inset-0 rounded-full border-2 border-white/10 border-t-brand-lime border-r-brand-lime"></div>
+      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-lime text-2xl font-black text-brand-black shadow-lg">£</div>
+    </div>
+    <div id="reloadLabel" class="mt-5 font-display text-sm font-bold tracking-tight text-brand-white">Securing FinPulse UK Session</div>
+    <div class="mt-2 h-1 w-44 overflow-hidden rounded-full bg-white/10">
+      <div class="loader-bar h-full w-1/2 rounded-full bg-brand-lime"></div>
+    </div>
+    <div class="mt-2 font-mono text-[11px] uppercase tracking-widest text-neutral-400">Encrypted UK Faster Payments Rail</div>
+  </div>
+
+  <!-- =========================================================================
+       SECTION A: AUTH-GATED LANDING PAGE (THREE.JS 3D BG + HERO + BANK ONBOARDING + FOOTER)
+       ========================================================================= -->
+  <div id="landingScreen" class="relative min-h-screen overflow-hidden bg-brand-black text-brand-white">
+    <canvas id="threeHeroCanvas" class="pointer-events-none fixed inset-0 z-0 h-full w-full"></canvas>
+    <div class="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_18%_18%,rgba(198,239,78,0.16),transparent_45%),radial-gradient(circle_at_82%_75%,rgba(234,236,223,0.08),transparent_48%)]"></div>
+
+    <div class="relative z-10 mx-auto flex min-h-screen max-w-[1380px] flex-col justify-between px-4 py-5 sm:px-8">
+      <!-- Clean Production Navbar (No Error Pages in Public Nav) -->
+      <header class="flex flex-wrap items-center justify-between gap-4 rounded-full border border-white/10 bg-white/[0.04] px-5 py-3 backdrop-blur-md">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-lime text-base font-black text-brand-black">£</div>
+          <div>
+            <div class="font-display text-sm font-extrabold tracking-tight leading-none">FinPulse UK</div>
+            <div class="mt-0.5 text-[11px] text-neutral-400">Canary Wharf · London</div>
+          </div>
+        </div>
+        <nav class="hidden items-center gap-6 text-xs font-semibold text-neutral-300 md:flex">
+          <button type="button" onclick="scrollToLandingSection('landingFeatures')" class="transition hover:text-brand-lime">Features</button>
+          <button type="button" onclick="scrollToLandingSection('landingOnboarding')" class="transition hover:text-brand-lime">Open Account</button>
+          <button type="button" onclick="scrollToLandingSection('landingSecurity')" class="transition hover:text-brand-lime">Security</button>
+          <button type="button" onclick="openLegalModal('privacy')" class="transition hover:text-brand-lime">Privacy Policy</button>
+        </nav>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="focusLandingTab('signup')" class="hidden rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-brand-white transition hover:bg-white/10 sm:inline-flex">
+            Open UK Account
+          </button>
+          <button type="button" id="landingQuickEnterBtn" class="rounded-full bg-brand-lime px-4 py-2 text-xs font-extrabold text-brand-black transition hover:brightness-95 active:scale-95">
+            Sign In
+          </button>
+        </div>
+      </header>
+
+      <!-- HERO SECTION -->
+      <section class="my-10 grid items-start gap-10 lg:grid-cols-12">
+        <!-- Left Hero Copy -->
+        <div class="space-y-6 pt-2 lg:col-span-7">
+          <div class="inline-flex items-center gap-2 rounded-full border border-brand-lime/30 bg-brand-lime/10 px-3.5 py-1.5 text-[11px] font-bold text-brand-lime">
+            <span class="h-2 w-2 rounded-full bg-brand-lime"></span>
+            <span>FSCS Protected up to £85,000 · Open Banking UK Ready</span>
+          </div>
+
+          <h1 class="font-display text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
+            Private UK banking, <span class="text-brand-lime">built</span> for speed and control.
+          </h1>
+
+          <p class="max-w-xl text-sm leading-relaxed text-neutral-300 sm:text-base">
+            Open a UK GBP current account online in minutes, connect existing Barclays, Monzo, or Starling accounts via Open Banking, and track every pound with crisp radial expense intelligence.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="heroEnterDemoBtn" class="flex items-center gap-2 rounded-full bg-brand-lime px-6 py-3 text-sm font-extrabold text-brand-black shadow-lg transition hover:scale-[1.02] active:scale-[0.98]">
+              <span>Create Bank Account Online</span>
+              <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </button>
+            <button type="button" onclick="focusLandingTab('link')" class="rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-brand-white transition hover:bg-white/10">
+              Link Existing UK Bank
+            </button>
+          </div>
+
+          <!-- Trust Metrics Strip -->
+          <div id="heroMetrics" class="grid grid-cols-2 gap-3 pt-3 sm:grid-cols-4">
+            <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 backdrop-blur-sm transition hover:border-brand-lime/40">
+              <div class="font-mono text-lg font-extrabold text-brand-lime">£85k</div>
+              <div class="mt-0.5 text-[11px] text-neutral-400">FSCS Protection</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 backdrop-blur-sm transition hover:border-brand-lime/40">
+              <div class="font-mono text-lg font-extrabold text-brand-white">4.80%</div>
+              <div class="mt-0.5 text-[11px] text-neutral-400">AER UK Savings Pots</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 backdrop-blur-sm transition hover:border-brand-lime/40">
+              <div class="font-mono text-lg font-extrabold text-brand-white">0.0%</div>
+              <div class="mt-0.5 text-[11px] text-neutral-400">GBP / EUR FX Fee</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 backdrop-blur-sm transition hover:border-brand-lime/40">
+              <div class="font-mono text-lg font-extrabold text-brand-lime">&lt; 2s</div>
+              <div class="mt-0.5 text-[11px] text-neutral-400">Faster Payments</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Hero: Auth Gate Card (Sign In / Create Bank Account / Link Account + Dedicated Login Footer) -->
+        <div id="landingAuthCard" class="lg:col-span-5">
+          <div class="overflow-hidden rounded-[2rem] border border-white/15 bg-brand-white text-brand-black shadow-2xl">
+            <div class="p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-display text-lg font-extrabold tracking-tight" id="authCardHeading">Sign In Required</h2>
+                  <p class="text-[11px] text-neutral-500">Authenticate to unlock your UK banking workspace</p>
+                </div>
+                <div class="flex rounded-full bg-brand-beige p-1 text-[11px] font-bold">
+                  <button type="button" id="landingTabLogin" class="rounded-full bg-brand-black px-2.5 py-1 text-brand-lime">Sign In</button>
+                  <button type="button" id="landingTabSignup" class="rounded-full px-2.5 py-1 text-neutral-600">Open Account</button>
+                  <button type="button" id="landingTabLink" class="rounded-full px-2.5 py-1 text-neutral-600">Link Bank</button>
+                </div>
+              </div>
+
+              <!-- TAB 1: CREDENTIALS LOGIN (DEFAULT admin / admin) -->
+              <div id="landingLoginPanel" class="mt-4 space-y-3">
+                <form id="credentialsLoginForm" class="space-y-2.5">
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <label class="text-[11px] font-bold text-neutral-700">Username or Email</label>
+                      <button type="button" id="fillDefaultCredsBtn" class="font-mono text-[11px] font-bold text-emerald-700 hover:underline">Use default: admin / admin</button>
+                    </div>
+                    <input id="loginUsername" type="text" value="admin" required placeholder="admin" class="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-xs font-medium text-brand-black focus:outline-none focus:ring-2 focus:ring-brand-lime" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-neutral-700">Password</label>
+                    <div class="relative mt-1">
+                      <input id="loginPassword" type="password" value="admin" required placeholder="••••••••" class="w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 pr-10 text-xs font-medium text-brand-black focus:outline-none focus:ring-2 focus:ring-brand-lime" />
+                      <button type="button" id="toggleLoginPassBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-brand-black">
+                        <i data-lucide="eye" class="h-3.5 w-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="loginErrorMsg" class="hidden rounded-xl bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-600">
+                    Invalid username or password. Use <strong>admin</strong> / <strong>admin</strong> or create a new account.
+                  </div>
+                  <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full bg-brand-black py-2.5 text-xs font-extrabold text-brand-lime transition hover:opacity-90 active:scale-[0.98]">
+                    <span>Sign In to Dashboard</span>
+                    <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+                  </button>
+                </form>
+
+                <div class="relative flex items-center justify-center py-1">
+                  <div class="w-full border-t border-black/10"></div>
+                  <span class="whitespace-nowrap bg-brand-white px-3 text-[11px] font-bold uppercase tracking-wider text-neutral-400">Quick Access</span>
+                  <div class="w-full border-t border-black/10"></div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" onclick="enterAppWithRole('user')" class="rounded-xl bg-brand-beige py-2 text-[11px] font-bold text-brand-black transition hover:bg-brand-lime">Demo User</button>
+                  <button type="button" onclick="enterAppWithRole('client')" class="rounded-xl bg-brand-beige py-2 text-[11px] font-bold text-brand-black transition hover:bg-brand-lime">Demo Client</button>
+                  <button type="button" onclick="enterAppWithRole('developer')" class="rounded-xl bg-brand-beige py-2 text-[11px] font-bold text-brand-black transition hover:bg-brand-lime">Demo Dev</button>
+                </div>
+
+                <button type="button" id="landingGoogleBtn" class="flex w-full items-center justify-center gap-2 rounded-2xl border border-black/15 bg-white py-2.5 text-xs font-extrabold text-brand-black transition hover:bg-brand-beige">
+                  <i data-lucide="chrome" class="h-4 w-4"></i>
+                  <span>Continue with Google</span>
+                </button>
+              </div>
+
+              <!-- TAB 2: CREATE UK BANK ACCOUNT ONLINE + STRONG PASSWORD CHECKER -->
+              <form id="landingSignupForm" class="mt-4 hidden space-y-2.5">
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="lsuName" type="text" value="Aarav Sharma" required placeholder="Full Legal Name" class="w-full rounded-2xl border border-black/10 bg-white px-3 py-2 text-xs text-brand-black focus:outline-none focus:ring-2 focus:ring-brand-lime" />
+                  <select id="lsuRole" class="w-full rounded-2xl border border-black/10 bg-white px-3 py-2 text-xs font-semibold text-brand-black">
+                    <option value="user">Personal Current</option>
+                    <option value="client">Client Wealth</option>
+                    <option value="developer">Developer Access</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="lsuEmail" type="email" value="aarav.sharma@londonfin.co.uk" required placeholder="UK Email" class="w-full rounded-2xl border border-black/10 bg-white px-3 py-2 text-xs text-brand-black focus:outline-none focus:ring-2 focus:ring-brand-lime" />
+                  <input id="lsuPhone" type="tel" value="+44 7700 900412" required placeholder="+44 7700 900412" class="w-full rounded-2xl border border-black/10 bg-white px-3 py-2 font-mono text-xs text-brand-black focus:outline-none focus:ring-2 focus:ring-brand-lime" />
+                </div>
+
+                <!-- Production Strong Password Checker -->
+                <div>
+                  <div class="relative">
+                    <input id="lsuPassword" type="password" required placeholder="Create strong password (e.g. FinPulse#2026)" class="w-full rounded-2xl border border-black/10 bg-white px-3 py-2 pr-9 text-xs text-brand-black focus:outline-none focus:ring-2 focus:ring-brand-lime" />
+                    <button type="button" id="toggleSignupPassBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-brand-black">
+                      <i data-lucide="eye" class="h-3.5 w-3.5"></i>
+                    </button>
+                  </div>
+                  <div class="mt-2 flex items-center gap-1.5">
+                    <div class="grid flex-1 grid-cols-4 gap-1" id="pwStrengthBars">
+                      <span class="h-1.5 rounded-full bg-black/10 transition-colors"></span>
+                      <span class="h-1.5 rounded-full bg-black/10 transition-colors"></span>
+                      <span class="h-1.5 rounded-full bg-black/10 transition-colors"></span>
+                      <span class="h-1.5 rounded-full bg-black/10 transition-colors"></span>
+                    </div>
+                    <span id="pwStrengthLabel" class="text-[11px] font-bold text-neutral-500">Enter password</span>
+                  </div>
+                  <div class="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-neutral-500" id="pwChecklist">
+                    <span data-rule="len" class="flex items-center gap-1">○ 8+ characters</span>
+                    <span data-rule="case" class="flex items-center gap-1">○ Upper &amp; lowercase</span>
+                    <span data-rule="num" class="flex items-center gap-1">○ At least 1 number</span>
+                    <span data-rule="sym" class="flex items-center gap-1">○ Special symbol (!@#$)</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between rounded-xl bg-brand-beige px-3 py-2 text-[11px]">
+                  <span class="font-semibold text-neutral-700">Assigned Account ID</span>
+                  <span id="landingLiveUniqueId" class="font-mono font-extrabold text-brand-black">UKF-USR-00000000</span>
+                </div>
+                <div id="signupPwError" class="hidden rounded-xl bg-red-50 px-3 py-1.5 text-[11px] font-semibold text-red-600">
+                  Password must meet all 4 security criteria before opening an account.
+                </div>
+                <button type="submit" class="w-full rounded-full bg-brand-black py-2.5 text-xs font-extrabold text-brand-lime transition hover:opacity-90">
+                  Open UK Bank Account Online
+                </button>
+              </form>
+
+              <!-- TAB 3: LINK EXISTING UK BANK ACCOUNT (OPEN BANKING) -->
+              <form id="landingLinkBankForm" class="mt-4 hidden space-y-2.5">
+                <div>
+                  <label class="text-[11px] font-bold text-neutral-700">Select UK Bank (Open Banking)</label>
+                  <select id="linkBankProvider" class="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3 py-2 text-xs font-semibold text-brand-black">
+                    <option value="Barclays UK">Barclays UK</option>
+                    <option value="Monzo Bank">Monzo Bank</option>
+                    <option value="Starling Bank">Starling Bank</option>
+                    <option value="HSBC UK">HSBC UK</option>
+                    <option value="Lloyds Bank">Lloyds Bank</option>
+                    <option value="NatWest UK">NatWest UK</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[11px] font-bold text-neutral-700">UK Sort Code</label>
+                    <input id="linkSortCode" type="text" value="20-45-18" required placeholder="XX-XX-XX" class="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3 py-2 font-mono text-xs text-brand-black" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-neutral-700">8-Digit Account No.</label>
+                    <input id="linkAccNo" type="text" value="62910482" required maxlength="8" placeholder="8 digits" class="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3 py-2 font-mono text-xs text-brand-black" />
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[11px] font-bold text-neutral-700">Account Holder Email</label>
+                  <input id="linkEmail" type="email" value="oliver.kensington@finpulse.co.uk" required class="mt-1 w-full rounded-2xl border border-black/10 bg-white px-3 py-2 text-xs text-brand-black" />
+                </div>
+                <div class="rounded-xl bg-brand-beige/80 px-3 py-2 text-[11px] text-neutral-600">
+                  Read-only Open Banking AIS consent via FCA-regulated UK rails. You can revoke access anytime.
+                </div>
+                <button type="submit" class="w-full rounded-full bg-brand-lime py-2.5 text-xs font-extrabold text-brand-black transition hover:brightness-95">
+                  Verify & Link UK Account
+                </button>
+              </form>
+            </div>
+
+            <!-- DEDICATED FOOTER INSIDE LOGIN SECTION -->
+            <div class="border-t border-black/10 bg-brand-beige/75 px-6 py-3.5 text-[11px] text-neutral-600">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5 font-semibold text-brand-black">
+                  <i data-lucide="shield-check" class="h-3.5 w-3.5 text-emerald-700"></i>
+                  <span>TLS 1.3 · UK GDPR · Strong Auth</span>
+                </span>
+                <div class="flex items-center gap-3 font-semibold">
+                  <button type="button" onclick="openLegalModal('privacy')" class="underline decoration-black/30 hover:text-brand-black">Privacy</button>
+                  <button type="button" onclick="openLegalModal('terms')" class="underline decoration-black/30 hover:text-brand-black">Terms</button>
+                  <button type="button" onclick="openLegalModal('cookies')" class="underline decoration-black/30 hover:text-brand-black">Cookies</button>
+                </div>
+              </div>
+              <p class="mt-2 text-[11px] leading-relaxed text-neutral-500">
+                By signing in or creating an account, you agree to FinPulse UK’s Terms & Privacy Policy. © 2026 FinPulse UK Technologies Ltd.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DETAILED LANDING SECTION 1: FEATURE BENTO -->
+      <section id="landingFeatures" class="reveal-up my-10 space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-brand-lime">Built for the United Kingdom</span>
+            <h2 class="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Everything you need from a flagship UK bank</h2>
+          </div>
+          <button type="button" onclick="focusLandingTab('signup')" class="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-brand-white transition hover:border-brand-lime hover:text-brand-lime">
+            Start in 2 minutes →
+          </button>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-3xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-md transition hover:-translate-y-1 hover:border-brand-lime/40">
+            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-lime text-brand-black"><i data-lucide="zap" class="h-5 w-5"></i></div>
+            <h3 class="mt-4 text-sm font-extrabold">Instant Faster Payments</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-neutral-400">Send and receive up to £250,000 across UK Sort Codes in under two seconds with real-time confirmation.</p>
+          </div>
+          <div class="rounded-3xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-md transition hover:-translate-y-1 hover:border-brand-lime/40">
+            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-brand-lime"><i data-lucide="pie-chart" class="h-5 w-5"></i></div>
+            <h3 class="mt-4 text-sm font-extrabold">Radial Spend Intelligence</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-neutral-400">Visualise TfL, groceries, utilities, and ISA contributions in one interactive organic blob chart.</p>
+          </div>
+          <div class="rounded-3xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-md transition hover:-translate-y-1 hover:border-brand-lime/40">
+            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-brand-lime"><i data-lucide="link-2" class="h-5 w-5"></i></div>
+            <h3 class="mt-4 text-sm font-extrabold">Open Banking Aggregation</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-neutral-400">Link Barclays, Monzo, Starling, HSBC UK, and NatWest accounts seamlessly into a single GBP balance.</p>
+          </div>
+          <div class="rounded-3xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-md transition hover:-translate-y-1 hover:border-brand-lime/40">
+            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-brand-lime"><i data-lucide="shield" class="h-5 w-5"></i></div>
+            <h3 class="mt-4 text-sm font-extrabold">UK ISA & Corporate Escrows</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-neutral-400">Track your £20,000 tax-free ISA allowance or manage segregated HMRC VAT reserves for business clients.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DETAILED LANDING SECTION 2: 3-STEP ONLINE BANK ACCOUNT ONBOARDING -->
+      <section id="landingOnboarding" class="reveal-up my-10 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 backdrop-blur-md sm:p-8">
+        <div class="grid items-center gap-8 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <span class="rounded-full bg-brand-lime/15 px-3 py-1 font-mono text-[11px] font-bold text-brand-lime">100% DIGITAL ONBOARDING</span>
+            <h2 class="mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Open your UK bank account online or link an existing one</h2>
+            <p class="mt-2 text-xs leading-relaxed text-neutral-300">
+              No branch visits, no paperwork. Get an instant UK Sort Code, 8-digit Account Number, and virtual Visa card ready for Apple Pay and Faster Payments.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2.5">
+              <button type="button" onclick="focusLandingTab('signup')" class="rounded-full bg-brand-lime px-5 py-2.5 text-xs font-extrabold text-brand-black transition hover:brightness-95">Open Account Online</button>
+              <button type="button" onclick="focusLandingTab('link')" class="rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-bold text-brand-white transition hover:bg-white/10">Link Existing Bank</button>
+            </div>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-3 lg:col-span-7">
+            <div class="rounded-2xl border border-white/10 bg-black/50 p-4">
+              <div class="font-mono text-xs font-bold text-brand-lime">01 / VERIFY</div>
+              <div class="mt-2 text-sm font-extrabold">Create Secure Profile</div>
+              <p class="mt-1 text-[11px] text-neutral-400">Register with your UK email, mobile, and a strong password to generate your unique Account ID.</p>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-black/50 p-4">
+              <div class="font-mono text-xs font-bold text-brand-lime">02 / ISSUE</div>
+              <div class="mt-2 text-sm font-extrabold">Instant Sort Code</div>
+              <p class="mt-1 text-[11px] text-neutral-400">Receive a dedicated UK Sort Code & Account Number plus virtual obsidian or lime debit cards.</p>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-black/50 p-4">
+              <div class="font-mono text-xs font-bold text-brand-lime">03 / CONNECT</div>
+              <div class="mt-2 text-sm font-extrabold">Link UK Banks</div>
+              <p class="mt-1 text-[11px] text-neutral-400">Connect existing UK current accounts via Open Banking to view unified cashflow and budgets.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DETAILED LANDING SECTION 3: SECURITY & COMPLIANCE -->
+      <section id="landingSecurity" class="reveal-up mb-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-brand-lime/25 bg-brand-lime/10 px-6 py-5">
+        <div class="flex items-center gap-3.5">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-lime text-brand-black">
+            <i data-lucide="lock" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="font-display text-sm font-extrabold text-brand-white">Bank-Grade UK Security & Data Protection</div>
+            <p class="mt-0.5 text-xs text-neutral-300">Protected by TLS 1.3 encryption, UK GDPR compliance, and FSCS-eligible partner custody up to £85,000.</p>
+          </div>
+        </div>
+        <button type="button" onclick="openLegalModal('privacy')" class="rounded-full bg-brand-white px-4 py-2 text-xs font-extrabold text-brand-black transition hover:bg-brand-lime">
+          Read UK GDPR Policy
+        </button>
+      </section>
+
+      <!-- Landing Page Full Footer -->
+      <footer class="mt-4 border-t border-white/10 pt-6 pb-4 text-xs text-neutral-400">
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <div class="flex items-center gap-2 text-brand-white">
+              <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-brand-lime text-xs font-black text-brand-black">£</span>
+              <span class="font-display font-extrabold">FinPulse UK</span>
+            </div>
+            <p class="mt-2 text-[11px] leading-relaxed text-neutral-400">
+              25 Cabot Square, Canary Wharf, London E14 4QZ, United Kingdom. Registered in England &amp; Wales (Company No. 14928371).
+            </p>
+          </div>
+          <div>
+            <div class="font-bold text-brand-white">Accounts & Onboarding</div>
+            <div class="mt-2 flex flex-col items-start gap-1.5 text-[11px]">
+              <button type="button" onclick="focusLandingTab('login')" class="hover:text-brand-lime">Sign In (Default: admin)</button>
+              <button type="button" onclick="focusLandingTab('signup')" class="hover:text-brand-lime">Open UK Account Online</button>
+              <button type="button" onclick="focusLandingTab('link')" class="hover:text-brand-lime">Link Existing UK Bank</button>
+            </div>
+          </div>
+          <div>
+            <div class="font-bold text-brand-white">Legal & UK GDPR</div>
+            <div class="mt-2 flex flex-col items-start gap-1.5 text-[11px]">
+              <button type="button" onclick="openLegalModal('privacy')" class="hover:text-brand-lime">UK GDPR Privacy Policy</button>
+              <button type="button" onclick="openLegalModal('cookies')" class="hover:text-brand-lime">Cookie Preferences</button>
+              <button type="button" onclick="openLegalModal('terms')" class="hover:text-brand-lime">Terms &amp; FSCS Disclosure</button>
+            </div>
+          </div>
+          <div>
+            <div class="font-bold text-brand-white">Copyright & Regulation</div>
+            <p class="mt-2 text-[11px] leading-relaxed">
+              © 2026 FinPulse UK Technologies Ltd. All rights reserved. Interactive UK financial platform prototype for demonstration.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SECTION B: AUTHENTICATED DASHBOARD APPLICATION SHELL
+       ========================================================================= -->
+  <div id="appShellScreen" class="hidden mx-auto max-w-[1440px] flex-col gap-5 p-3 pb-24 sm:p-5 lg:flex-row lg:pb-5">
+    <!-- SIDEBAR -->
+    <aside class="flex w-full shrink-0 flex-col justify-between rounded-[2rem] bg-brand-black p-5 text-brand-white shadow-xl lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] lg:w-64">
+      <div class="space-y-5">
+        <div class="flex items-center justify-between px-1">
+          <button type="button" id="backToLandingBtn" class="flex items-center gap-3 text-left transition hover:opacity-85" title="Return to Landing Page">
+            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-lime text-lg font-black text-brand-black shadow-md">£</div>
+            <div>
+              <div class="font-display text-base font-extrabold tracking-tight leading-none">FinPulse</div>
+              <div class="mt-1 text-[11px] font-medium text-neutral-400">Private Banking · UK</div>
+            </div>
+          </button>
+          <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand-lime">GBP</span>
+        </div>
+
+        <nav class="flex flex-row gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible" id="sidebarNav">
+          <button type="button" data-view="user" class="nav-btn flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-all">
+            <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+            <span>Overview</span>
+          </button>
+          <button type="button" data-view="client" class="nav-btn flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-all">
+            <i data-lucide="briefcase" class="h-4 w-4"></i>
+            <span>Client Wealth</span>
+          </button>
+          <button type="button" data-view="developer" class="nav-btn flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-all">
+            <i data-lucide="terminal" class="h-4 w-4"></i>
+            <span>Developer</span>
+            <span id="actionBadge" class="ml-auto rounded-full bg-brand-lime px-1.5 py-0.5 font-mono text-[11px] font-bold text-brand-black">0</span>
+          </button>
+          <button type="button" id="sidebarLandingBtn" class="flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-neutral-400 transition hover:bg-white/10 hover:text-brand-white">
+            <i data-lucide="log-out" class="h-4 w-4"></i>
+            <span>Sign Out</span>
+          </button>
+        </nav>
+
+        <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
+          <div class="flex items-center gap-3">
+            <div id="profileAvatar" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-lime text-xs font-extrabold text-brand-black">OK</div>
+            <div class="min-w-0 flex-1">
+              <div id="profileName" class="truncate text-xs font-bold text-brand-white">Oliver Kensington</div>
+              <div id="profileRoleLabel" class="text-[11px] text-neutral-400">Personal Account</div>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center justify-between rounded-xl bg-black/60 px-3 py-2">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-neutral-500">Account ID</div>
+              <div id="profileUniqueId" class="mt-0.5 font-mono text-[11px] font-bold text-brand-lime">UKF-USR-0E708165</div>
+            </div>
+            <button type="button" id="copyIdBtn" class="rounded-lg p-1.5 text-neutral-400 transition hover:bg-white/10 hover:text-brand-lime" title="Copy Account ID">
+              <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-1" id="roleSwitcher">
+            <button type="button" data-role="user" class="role-pill rounded-full py-1 text-[11px] font-bold uppercase transition-all">User</button>
+            <button type="button" data-role="client" class="role-pill rounded-full py-1 text-[11px] font-bold uppercase transition-all">Client</button>
+            <button type="button" data-role="developer" class="role-pill rounded-full py-1 text-[11px] font-bold uppercase transition-all">Dev</button>
+          </div>
+          <button type="button" id="openAuthModalBtn" class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-white/10 py-2 text-xs font-semibold text-brand-white transition hover:bg-brand-lime hover:text-brand-black">
+            <i data-lucide="user-round-cog" class="h-3.5 w-3.5"></i>
+            <span>Switch Account</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-between gap-2 border-t border-white/10 pt-4">
+        <div class="flex items-center rounded-full bg-white/10 p-1" id="themeControls" title="Theme: Light / Dark / System">
+          <button type="button" data-theme="light" class="theme-btn rounded-full p-1.5 transition" aria-label="Light theme"><i data-lucide="sun" class="h-3.5 w-3.5"></i></button>
+          <button type="button" data-theme="dark" class="theme-btn rounded-full p-1.5 transition" aria-label="Dark theme"><i data-lucide="moon" class="h-3.5 w-3.5"></i></button>
+          <button type="button" data-theme="system" class="theme-btn rounded-full p-1.5 transition" aria-label="System theme"><i data-lucide="monitor" class="h-3.5 w-3.5"></i></button>
+        </div>
+        <button type="button" id="toggleRippleBtn" class="flex items-center gap-1.5 rounded-full bg-brand-lime/15 px-3 py-1.5 text-[11px] font-semibold text-brand-lime transition hover:bg-brand-lime hover:text-brand-black">
+          <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+          <span id="rippleStatusText">Ripple On</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="min-w-0 flex-1 space-y-5">
+      <header class="fp-card flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 id="pageTitle" class="text-xl font-extrabold tracking-tight sm:text-2xl">Good evening, Oliver</h1>
+            <span id="ukSortBadge" class="hidden rounded-full bg-brand-beige px-3 py-0.5 font-mono text-[11px] font-semibold text-brand-black sm:inline-flex">20-45-18 · 48291034</span>
+          </div>
+          <p id="pageSubtitle" class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Your UK accounts, radial expense analytics, and instant Faster Payments</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="triggerReloadBtn" class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-beige text-brand-black transition hover:bg-brand-lime dark:bg-neutral-800 dark:text-brand-white dark:hover:bg-brand-lime dark:hover:text-brand-black" title="Sync & Reload">
+            <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+          </button>
+          <button type="button" id="privacyToggleBtn" class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-beige text-brand-black transition hover:bg-brand-lime dark:bg-neutral-800 dark:text-brand-white dark:hover:bg-brand-lime dark:hover:text-brand-black" title="Hide or reveal balances">
+            <i data-lucide="eye" class="h-4 w-4"></i>
+          </button>
+          <div class="relative">
+            <button type="button" id="notifBellBtn" class="relative flex h-9 w-9 items-center justify-center rounded-full bg-brand-beige text-brand-black transition hover:bg-brand-lime dark:bg-neutral-800 dark:text-brand-white dark:hover:bg-brand-lime dark:hover:text-brand-black" title="Notifications">
+              <i data-lucide="bell" class="h-4 w-4"></i>
+              <span id="notifDot" class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brand-black ring-2 ring-brand-lime"></span>
+            </button>
+            <div id="notifPopover" class="absolute right-0 top-12 z-40 hidden w-80 rounded-3xl border border-black/10 bg-brand-white p-4 shadow-2xl dark:border-white/10 dark:bg-neutral-900">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold">Activity Alerts</span>
+                <button type="button" id="markReadBtn" class="text-[11px] font-bold text-neutral-500 hover:text-brand-black dark:hover:text-brand-lime">Mark all read</button>
+              </div>
+              <div id="notifList" class="mt-3 space-y-2 text-xs"></div>
+            </div>
+          </div>
+          <button type="button" id="openAddCardModalBtn" class="flex items-center gap-1.5 rounded-full bg-brand-black px-4 py-2 text-xs font-bold text-brand-white transition hover:scale-[1.02] active:scale-[0.98] dark:bg-brand-lime dark:text-brand-black">
+            <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+            <span>Add Card</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ================= VIEW 1: PERSONAL OVERVIEW ================= -->
+      <section id="view-user" class="space-y-5">
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div class="fp-card-hover relative overflow-hidden rounded-3xl bg-brand-black p-5 text-brand-white shadow-md">
+            <div class="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-brand-lime/15 blur-2xl"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-neutral-400">Total UK Balance</span>
+              <span class="rounded-full bg-brand-lime/20 px-2.5 py-0.5 text-[11px] font-bold text-brand-lime">+6.4%</span>
+            </div>
+            <div id="kpiBalance" class="sensitive-val mt-3 font-mono text-2xl font-extrabold tracking-tight text-brand-lime tabular-nums sm:text-3xl">£67,611.30</div>
+            <div class="mt-2 flex items-center gap-1.5 text-[11px] text-neutral-400">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-lime"></span>
+              <span>FSCS Protected · 3 UK Accounts</span>
+            </div>
+          </div>
+
+          <div class="fp-card fp-card-hover p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">Monthly Inflow</span>
+              <span class="rounded-full bg-brand-beige px-2.5 py-0.5 text-[11px] font-bold text-brand-black">Faster Pay</span>
+            </div>
+            <div id="kpiIncome" class="sensitive-val mt-3 font-mono text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">£12,450.00</div>
+            <div class="mt-2 text-[11px] text-neutral-500 dark:text-neutral-400">Next credit expected 28 Nov</div>
+          </div>
+
+          <div class="fp-card fp-card-hover p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">Monthly Spend</span>
+              <span class="rounded-full bg-brand-lime px-2.5 py-0.5 text-[11px] font-bold text-brand-black">On Track</span>
+            </div>
+            <div id="kpiSpend" class="sensitive-val mt-3 font-mono text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">£3,615.00</div>
+            <div class="mt-2 text-[11px] text-neutral-500 dark:text-neutral-400">£1,351.00 left in monthly plan</div>
+          </div>
+
+          <div class="fp-card fp-card-hover p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-neutral-500 dark:text-neutral-400">UK ISA Savings Rate</span>
+              <span class="rounded-full bg-brand-black px-2.5 py-0.5 text-[11px] font-bold text-brand-lime">Tax-Free</span>
+            </div>
+            <div id="kpiSavings" class="mt-3 font-mono text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">71%</div>
+            <div class="mt-2 text-[11px] text-neutral-500 dark:text-neutral-400">£14,200 / £20,000 FY allowance</div>
+          </div>
+        </div>
+
+        <!-- Primary Visual Row: ULTIMATE 2D STATIC BLOB RADIAL GRAPH + CASHFLOW -->
+        <div class="grid gap-5 lg:grid-cols-12">
+          <div class="fp-card relative flex flex-col justify-between overflow-hidden p-6 lg:col-span-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-extrabold tracking-tight">Expense Statistics</h2>
+                <p class="text-xs text-neutral-500 dark:text-neutral-400">Hover any petal to inspect · Click to filter</p>
+              </div>
+              <div class="flex shrink-0 items-center gap-1 rounded-full bg-brand-beige p-0.5 text-[11px] font-bold dark:bg-neutral-800">
+                <button type="button" id="radialModeRoseBtn" class="rounded-full bg-brand-black px-2.5 py-1 text-brand-lime">2D Blob</button>
+                <button type="button" id="radialModeRingsBtn" class="rounded-full px-2.5 py-1 text-neutral-600 dark:text-neutral-300">Ring Graph</button>
+              </div>
+            </div>
+
+            <!-- Razor-Sharp Vector 2D Static Blob Graph Container -->
+            <div class="relative mt-2 flex h-72 w-full items-center justify-center">
+              <svg id="windRoseChart" viewBox="-24 0 408 300" class="blob-svg h-full w-full max-w-[408px] overflow-visible"></svg>
+              <div id="windRoseTooltip" class="pointer-events-none absolute left-2 top-2 hidden rounded-2xl border border-white/15 bg-brand-black/95 px-3.5 py-2 text-brand-white shadow-xl">
+                <div id="wrTipCat" class="text-[11px] font-bold text-brand-lime">Groceries</div>
+                <div id="wrTipVal" class="font-mono text-sm font-extrabold">£640.00</div>
+                <div id="wrTipSub" class="text-[11px] text-neutral-300">75% of budget · Click to filter</div>
+              </div>
+            </div>
+
+            <div class="mt-2 flex items-center justify-between gap-2">
+              <div id="windRoseLegend" class="flex flex-wrap gap-1.5"></div>
+              <span id="windRoseHighlightPill" class="shrink-0 whitespace-nowrap rounded-full bg-brand-black px-2.5 py-1 font-mono text-[11px] font-bold text-brand-lime">£3,615</span>
+            </div>
+          </div>
+
+          <div class="fp-card flex flex-col justify-between p-6 lg:col-span-7">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-extrabold tracking-tight">Triple-Bar Cashflow & Net Overlay</h2>
+                <p class="text-xs text-neutral-500 dark:text-neutral-400">Monthly inflow vs outgoing across linked UK accounts</p>
+              </div>
+              <div class="flex rounded-full bg-brand-beige p-1 dark:bg-neutral-800" id="timeframeTabs">
+                <button type="button" data-range="7D" class="tf-btn rounded-full px-3 py-1 text-xs font-bold transition">7D</button>
+                <button type="button" data-range="1M" class="tf-btn rounded-full px-3 py-1 text-xs font-bold transition">1M</button>
+                <button type="button" data-range="6M" class="tf-btn rounded-full px-3 py-1 text-xs font-bold transition">6M</button>
+                <button type="button" data-range="1Y" class="tf-btn rounded-full px-3 py-1 text-xs font-bold transition">1Y</button>
+              </div>
+            </div>
+            <div class="relative mt-4 h-72">
+              <canvas id="spendingChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Interactive Row -->
+        <div class="grid items-stretch gap-5 lg:grid-cols-12">
+          <div class="fp-card flex flex-col justify-between p-6 lg:col-span-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold tracking-tight">My Cards</h2>
+              <div class="flex items-center gap-2">
+                <button type="button" id="toggleCardNumbersBtn" class="rounded-full bg-brand-beige px-2.5 py-1 text-[11px] font-bold text-brand-black hover:bg-brand-lime">Reveal PAN</button>
+                <span id="cardsCountBadge" class="rounded-full bg-brand-black px-2.5 py-1 text-[11px] font-bold text-brand-lime">3 Active</span>
+              </div>
+            </div>
+            <div id="cardsList" class="mt-4 space-y-3"></div>
+          </div>
+
+          <div class="fp-card flex flex-col justify-between p-6 lg:col-span-4">
+            <div>
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold tracking-tight">Quick Transfer</h2>
+              <span class="rounded-full bg-brand-lime px-2.5 py-0.5 text-[11px] font-extrabold text-brand-black">Instant FPS</span>
+            </div>
+            <div id="quickContactsRow" class="mt-3 flex gap-2 overflow-x-auto pb-1"></div>
+            <form id="quickTransferForm" class="mt-4 space-y-3">
+              <div>
+                <label class="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Payee Name</label>
+                <input id="txRecipient" type="text" value="Charlotte Davies" required class="fp-input mt-1 w-full rounded-2xl px-3.5 py-2 text-sm font-medium" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Sort Code</label>
+                  <input id="txSortCode" type="text" value="20-45-18" required class="fp-input mt-1 w-full rounded-2xl px-3 py-2 font-mono text-xs" />
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Account No.</label>
+                  <input id="txAccountNo" type="text" value="88291044" required class="fp-input mt-1 w-full rounded-2xl px-3 py-2 font-mono text-xs" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Amount (£ GBP)</label>
+                  <input id="txAmount" type="number" min="1" step="0.01" value="150" required class="fp-input mt-1 w-full rounded-2xl px-3 py-2 font-mono text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">Reference</label>
+                  <input id="txReference" type="text" value="London Flat Share" class="fp-input mt-1 w-full rounded-2xl px-3 py-2 text-xs" />
+                </div>
+              </div>
+              <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full bg-brand-lime py-2.5 text-sm font-extrabold text-brand-black shadow-sm transition hover:brightness-95 active:scale-[0.98]">
+                <i data-lucide="send" class="h-4 w-4"></i>
+                <span>Send GBP Now</span>
+              </button>
+            </form>
+            </div>
+          </div>
+
+          <div class="fp-card flex flex-col justify-between p-6 lg:col-span-4">
+            <div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-extrabold tracking-tight" id="budgetPanelHeading">Budgets</h2>
+              <div class="flex shrink-0 rounded-full bg-brand-beige p-0.5 text-[11px] font-bold dark:bg-neutral-800">
+                <button type="button" id="tabBudgetsBtn" class="rounded-full bg-brand-black px-3 py-1 text-brand-lime">Budgets</button>
+                <button type="button" id="tabPotsBtn" class="rounded-full px-3 py-1 text-neutral-600 dark:text-neutral-300">UK Pots</button>
+              </div>
+            </div>
+            <div id="budgetList" class="mt-4 space-y-3"></div>
+            <div id="potsList" class="mt-4 hidden space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transactions Table -->
+        <div class="fp-card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold tracking-tight">Recent Transactions</h2>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400">Instant Faster Payments, Direct Debits, and UK card activity</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400"></i>
+                <input id="txSearchInput" type="text" placeholder="Search merchant or ref..." class="fp-input rounded-full py-1.5 pl-8 pr-3.5 text-xs" />
+              </div>
+              <select id="txCategoryFilter" class="fp-input rounded-full px-3 py-1.5 text-xs font-semibold">
+                <option value="ALL">All Categories</option>
+                <option value="Transport">Transport</option>
+                <option value="Groceries">Groceries</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Dining">Dining</option>
+                <option value="Travel">Travel</option>
+                <option value="Investments">Investments</option>
+                <option value="Payroll">Payroll</option>
+                <option value="Tax">Tax</option>
+              </select>
+              <button type="button" id="exportCsvBtn" class="flex items-center gap-1.5 rounded-full bg-brand-beige px-3.5 py-1.5 text-xs font-bold text-brand-black transition hover:bg-brand-lime">
+                <i data-lucide="download" class="h-3.5 w-3.5"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-black/10 text-[11px] uppercase tracking-wider text-neutral-500 dark:border-white/10 dark:text-neutral-400">
+                  <th class="cursor-pointer py-2.5 pr-4 font-bold select-none" data-sort="merchant">Merchant ↕</th>
+                  <th class="py-2.5 pr-4 font-bold">Category</th>
+                  <th class="cursor-pointer py-2.5 pr-4 font-bold select-none" data-sort="date">Date ↕</th>
+                  <th class="py-2.5 pr-4 font-bold">Status</th>
+                  <th class="cursor-pointer py-2.5 text-right font-bold select-none" data-sort="amount">Amount (GBP) ↕</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody" class="divide-y divide-black/5 dark:divide-white/10"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: CLIENT WEALTH PORTAL ================= -->
+      <section id="view-client" class="hidden space-y-5">
+        <div class="rounded-3xl bg-brand-black p-6 text-brand-white shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="rounded-full bg-brand-lime px-3 py-1 text-xs font-extrabold text-brand-black">Client Side · UK Wealth &amp; Treasury</span>
+              <h2 class="mt-3 text-2xl font-extrabold tracking-tight">Managed UK Corporate Portfolios</h2>
+              <p class="mt-1 text-xs text-neutral-400">Segregated client escrow accounts, HMRC VAT reserves, and treasury liquidity</p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-neutral-400">Total Managed AUM</div>
+              <div id="clientTotalAum" class="sensitive-val font-mono text-3xl font-extrabold text-brand-lime tabular-nums">£3,357,000.00</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4" id="clientCardsGrid"></div>
+        <div class="fp-card p-5">
+          <h3 class="text-base font-extrabold tracking-tight">Client AUM vs HMRC VAT Reserve</h3>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">Quarterly treasury distribution across UK client entities</p>
+          <div class="relative mt-4 h-72"><canvas id="clientChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: DEVELOPER CONSOLE (WITH ERROR PAGE TRIGGERS) ================= -->
+      <section id="view-developer" class="hidden space-y-5">
+        <div class="rounded-3xl bg-brand-black p-6 text-brand-white shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="rounded-full bg-brand-lime px-3 py-1 text-xs font-extrabold text-brand-black">Developer Workspace</span>
+              <h2 class="mt-3 text-2xl font-extrabold tracking-tight">State Inspector, API &amp; Error Boundaries</h2>
+              <p class="mt-1 text-xs text-neutral-400">Inspect live dispatched actions, normalized state slices, GraphQL/Axios responses, and error routes</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="runGraphQLBtn" class="rounded-full bg-brand-lime px-4 py-2 text-xs font-extrabold text-brand-black transition hover:brightness-95">Run GraphQL Query</button>
+              <button type="button" id="runAxiosBtn" class="rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-brand-white transition hover:bg-white/20">Test Axios GET</button>
+              <button type="button" onclick="openErrorPage('404')" class="rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-neutral-300 hover:text-brand-lime">Test 404</button>
+              <button type="button" onclick="openErrorPage('500')" class="rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-neutral-300 hover:text-brand-lime">Test 500</button>
+              <button type="button" onclick="openErrorPage('403')" class="rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-neutral-300 hover:text-brand-lime">Test 403</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-5 lg:grid-cols-12">
+          <div class="fp-card p-5 lg:col-span-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold tracking-tight">Dispatched Actions</h3>
+              <button type="button" id="clearLogBtn" class="rounded-full bg-brand-beige px-2.5 py-1 text-[11px] font-bold text-brand-black hover:bg-brand-lime">Clear</button>
+            </div>
+            <div id="rtkActionLog" class="mt-3 max-h-96 space-y-2 overflow-y-auto font-mono text-xs"></div>
+          </div>
+          <div class="fp-card flex flex-col justify-between p-6 lg:col-span-7">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold tracking-tight">Store State &amp; API Response</h3>
+              <div class="flex gap-1" id="sliceTabs">
+                <button type="button" data-slice="auth" class="slice-btn rounded-full px-2.5 py-1 text-[11px] font-bold">auth</button>
+                <button type="button" data-slice="finance" class="slice-btn rounded-full px-2.5 py-1 text-[11px] font-bold">finance</button>
+                <button type="button" data-slice="cards" class="slice-btn rounded-full px-2.5 py-1 text-[11px] font-bold">cards</button>
+                <button type="button" data-slice="theme" class="slice-btn rounded-full px-2.5 py-1 text-[11px] font-bold">theme</button>
+                <button type="button" data-slice="api" class="slice-btn rounded-full px-2.5 py-1 text-[11px] font-bold">API Output</button>
+              </div>
+            </div>
+            <pre id="storeJsonViewer" class="mt-3 max-h-96 overflow-auto rounded-2xl bg-brand-black p-4 font-mono text-xs text-brand-lime"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 4: ERROR PAGES (404 / 500 / 403) ================= -->
+      <section id="view-error" class="hidden">
+        <div class="fp-card flex min-h-[460px] flex-col items-center justify-center p-8 text-center">
+          <div id="errorCodeBadge" class="rounded-full bg-brand-black px-5 py-1.5 font-mono text-sm font-extrabold text-brand-lime">ERROR 404</div>
+          <h2 id="errorHeadline" class="mt-5 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Page not found</h2>
+          <p id="errorMessage" class="mt-2 max-w-md text-sm text-neutral-500 dark:text-neutral-400">
+            The UK account route or financial statement you requested could not be located.
+          </p>
+          <div class="mt-6 flex flex-wrap justify-center gap-2.5">
+            <button type="button" onclick="returnFromError()" class="rounded-full bg-brand-lime px-5 py-2.5 text-xs font-extrabold text-brand-black transition hover:brightness-95">
+              Return to Overview
+            </button>
+            <button type="button" onclick="triggerReloadAnimation('Reconnecting to UK banking rails...')" class="rounded-full bg-brand-black px-5 py-2.5 text-xs font-bold text-brand-white transition hover:opacity-90 dark:bg-white/10">
+              Retry Connection
+            </button>
+            <button type="button" onclick="openErrorPage('404')" class="rounded-full bg-brand-beige px-3.5 py-2 text-[11px] font-bold text-brand-black">404</button>
+            <button type="button" onclick="openErrorPage('500')" class="rounded-full bg-brand-beige px-3.5 py-2 text-[11px] font-bold text-brand-black">500</button>
+            <button type="button" onclick="openErrorPage('403')" class="rounded-full bg-brand-beige px-3.5 py-2 text-[11px] font-bold text-brand-black">403</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PRODUCTION DASHBOARD FOOTER ================= -->
+      <footer class="fp-card px-6 py-5 text-xs text-neutral-500 dark:text-neutral-400">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <div class="font-display text-sm font-extrabold text-brand-black dark:text-brand-white">FinPulse UK Technologies Ltd</div>
+            <p class="mt-0.5 text-[11px]">
+              © 2026 FinPulse UK Technologies Ltd. All rights reserved. Registered in England &amp; Wales (Company No. 14928371) · 25 Cabot Square, Canary Wharf, London E14 4QZ.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold">
+            <button type="button" onclick="openLegalModal('privacy')" class="hover:text-brand-black dark:hover:text-brand-lime">Privacy Policy</button>
+            <button type="button" onclick="openLegalModal('cookies')" class="hover:text-brand-black dark:hover:text-brand-lime">Cookies</button>
+            <button type="button" onclick="openLegalModal('terms')" class="hover:text-brand-black dark:hover:text-brand-lime">Terms &amp; FSCS</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+    <!-- Mobile Bottom Dock (< 640px) -->
+    <nav class="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-full border border-white/15 bg-brand-black/95 px-2 py-2 text-brand-white shadow-2xl backdrop-blur-md sm:hidden">
+      <button type="button" onclick="storeState.activeView='user'; renderNavigation();" class="rounded-full bg-brand-lime px-3.5 py-2 text-xs font-extrabold text-brand-black">Overview</button>
+      <button type="button" onclick="storeState.activeView='client'; renderNavigation();" class="rounded-full px-3.5 py-2 text-xs font-bold text-neutral-300">Wealth</button>
+      <button type="button" onclick="storeState.activeView='developer'; renderNavigation();" class="rounded-full px-3.5 py-2 text-xs font-bold text-neutral-300">Dev</button>
+      <button type="button" onclick="signOutToLanding()" class="rounded-full px-3 py-2 text-xs font-bold text-neutral-400">Exit</button>
+    </nav>
+  </div>
+
+  <!-- ================= DETAILED UK GDPR PRIVACY, COOKIES & TERMS MODAL ================= -->
+  <div id="legalModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] bg-brand-white text-brand-black shadow-2xl dark:bg-neutral-900 dark:text-brand-white">
+      <div class="flex items-center justify-between border-b border-black/10 px-6 py-4 dark:border-white/10">
+        <div>
+          <h3 class="font-display text-lg font-extrabold">Legal, Privacy &amp; UK Compliance</h3>
+          <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Effective 27 November 2026 · Governed by England &amp; Wales Law</p>
+        </div>
+        <button type="button" id="closeLegalModalBtn" class="rounded-full p-2 text-neutral-500 hover:bg-black/5 dark:hover:bg-white/10">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <div class="flex gap-1.5 border-b border-black/10 bg-brand-beige/60 px-6 py-2.5 dark:border-white/10 dark:bg-white/5">
+        <button type="button" data-legal="privacy" class="legal-tab-btn rounded-full px-3.5 py-1.5 text-xs font-bold">Privacy Policy (UK GDPR)</button>
+        <button type="button" data-legal="cookies" class="legal-tab-btn rounded-full px-3.5 py-1.5 text-xs font-bold">Cookie Policy</button>
+        <button type="button" data-legal="terms" class="legal-tab-btn rounded-full px-3.5 py-1.5 text-xs font-bold">Terms &amp; FSCS</button>
+      </div>
+
+      <div class="overflow-y-auto p-6 text-xs leading-relaxed space-y-4">
+        <div id="legal-privacy" class="space-y-4">
+          <div>
+            <h4 class="text-sm font-extrabold">1. Data Controller &amp; Contact</h4>
+            <p class="mt-1 text-neutral-600 dark:text-neutral-300">
+              FinPulse UK Technologies Ltd is the Data Controller responsible for your personal data under the UK General Data Protection Regulation (UK GDPR) and the Data Protection Act 2018. Registered office: 25 Cabot Square, Canary Wharf, London E14 4QZ. Data Protection Officer: <span class="font-mono">dpo@finpulse.co.uk</span>.
+            </p>
+          </div>
+          <div>
+            <h4 class="text-sm font-extrabold">2. Categories of Personal Data Collected</h4>
+            <p class="mt-1 text-neutral-600 dark:text-neutral-300">
+              We process identity verification records (full name, email address, UK mobile number, deterministic Account ID), financial account metadata (UK Sort Code, 8-digit Account Number, Open Banking linked institutions, Faster Payments references), and security telemetry (session timestamps, theme preferences, fraud-prevention signals).
+            </p>
+          </div>
+          <div>
+            <h4 class="text-sm font-extrabold">3. Lawful Bases &amp; Retention</h4>
+            <p class="mt-1 text-neutral-600 dark:text-neutral-300">
+              Processing is conducted under Contract Performance (operating your GBP accounts and Faster Payments), Legal Obligation (UK anti-money laundering regulations and HMRC 6-year statutory retention), and Legitimate Interests (fraud prevention and platform security).
+            </p>
+          </div>
+          <div>
+            <h4 class="text-sm font-extrabold">4. Your UK GDPR Rights &amp; Security</h4>
+            <p class="mt-1 text-neutral-600 dark:text-neutral-300">
+              All financial traffic is encrypted via TLS 1.3 in transit and AES-256 at rest. You hold full UK GDPR rights of access, rectification, erasure (subject to AML retention), portability (CSV/JSON), and the right to lodge a complaint with the Information Commissioner’s Office (ICO).
+            </p>
+          </div>
+        </div>
+
+        <div id="legal-cookies" class="hidden space-y-3">
+          <p class="text-neutral-600 dark:text-neutral-300">Manage how FinPulse UK stores browser preferences. Essential security storage cannot be disabled.</p>
+          <div class="flex items-center justify-between rounded-2xl bg-brand-beige/70 p-3.5 dark:bg-white/5">
+            <div><div class="font-bold">Strictly Necessary Security Storage</div><div class="text-[11px] opacity-75">Maintains authenticated session and CSRF protection.</div></div>
+            <span class="rounded-full bg-brand-black px-2.5 py-1 text-[11px] font-bold text-brand-lime">Always On</span>
+          </div>
+          <label class="flex cursor-pointer items-center justify-between rounded-2xl bg-brand-beige/70 p-3.5 dark:bg-white/5">
+            <div><div class="font-bold">Theme &amp; Interface Preferences</div><div class="text-[11px] opacity-75">Remembers Light/Dark/System theme and cursor ripple setting.</div></div>
+            <input type="checkbox" checked class="h-4 w-4 accent-brand-black" />
+          </label>
+          <label class="flex cursor-pointer items-center justify-between rounded-2xl bg-brand-beige/70 p-3.5 dark:bg-white/5">
+            <div><div class="font-bold">Product Performance Telemetry</div><div class="text-[11px] opacity-75">Anonymous page latency and UI diagnostics.</div></div>
+            <input type="checkbox" checked class="h-4 w-4 accent-brand-black" />
+          </label>
+        </div>
+
+        <div id="legal-terms" class="hidden space-y-3">
+          <div>
+            <h4 class="text-sm font-extrabold">UK Faster Payments &amp; Account Terms</h4>
+            <p class="mt-1 text-neutral-600 dark:text-neutral-300">
+              Domestic GBP transfers settle near-instantly via the UK Faster Payments Service (FPS) up to £250,000 per transaction. Direct Debits are backed by the UK Direct Debit Guarantee, and Authorised Push Payment (APP) fraud disputes follow UK Payment Systems Regulator (PSR) mandatory reimbursement rules up to £85,000. Linked external UK accounts use read-only Open Banking AIS consent.
+            </p>
+          </div>
+          <div>
+            <h4 class="text-sm font-extrabold">FSCS Protection &amp; Copyright</h4>
+            <p class="mt-1 text-neutral-600 dark:text-neutral-300">
+              Eligible deposits held with UK-authorised partner banks are protected by the Financial Services Compensation Scheme (FSCS) up to £85,000 per eligible depositor. © 2026 FinPulse UK Technologies Ltd. All rights reserved.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between border-t border-black/10 px-6 py-3.5 text-[11px] dark:border-white/10">
+        <span class="opacity-70">© 2026 FinPulse UK Technologies Ltd · England &amp; Wales</span>
+        <button type="button" id="acceptLegalBtn" class="rounded-full bg-brand-black px-5 py-2 text-xs font-extrabold text-brand-lime dark:bg-brand-lime dark:text-brand-black">Save &amp; Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= AUTH MODAL (DASHBOARD ACCOUNT SWITCHER) ================= -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-3xl overflow-hidden rounded-[2rem] bg-brand-white text-brand-black shadow-2xl dark:bg-neutral-900 dark:text-brand-white">
+      <div class="grid md:grid-cols-2">
+        <div class="bg-brand-black p-6 text-brand-white">
+          <div class="flex items-center justify-between">
+            <span class="rounded-full bg-brand-lime px-2.5 py-0.5 text-[11px] font-extrabold text-brand-black">Switch Profile</span>
+            <button type="button" id="closeAuthModalBtn" class="rounded-full p-1 text-neutral-400 hover:bg-white/10 hover:text-white md:hidden"><i data-lucide="x" class="h-4 w-4"></i></button>
+          </div>
+          <h2 class="mt-4 text-xl font-extrabold">Sign in to FinPulse</h2>
+          <p class="mt-1 text-xs text-neutral-400">Switch between Personal, Client Wealth, or Developer accounts.</p>
+          <div class="mt-5 space-y-2.5">
+            <button type="button" data-demo-role="user" class="demo-login-btn flex w-full items-center justify-between rounded-2xl bg-brand-lime px-4 py-3 text-xs font-extrabold text-brand-black transition hover:brightness-95">
+              <span>Demo: Personal Banking (UK)</span><i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </button>
+            <button type="button" data-demo-role="client" class="demo-login-btn flex w-full items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-xs font-bold text-brand-white transition hover:bg-white/20">
+              <span>Demo: Client Wealth Portal</span><i data-lucide="briefcase" class="h-4 w-4"></i>
+            </button>
+            <button type="button" data-demo-role="developer" class="demo-login-btn flex w-full items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-xs font-bold text-brand-white transition hover:bg-white/20">
+              <span>Demo: Developer Console</span><i data-lucide="terminal" class="h-4 w-4"></i>
+            </button>
+            <button type="button" id="googleOAuthBtn" class="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-white px-4 py-3 text-xs font-extrabold text-brand-black transition hover:bg-brand-beige">
+              <i data-lucide="chrome" class="h-4 w-4"></i><span>Continue with Google</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold">Create Account</h3>
+            <button type="button" id="closeAuthModalBtnDesktop" class="hidden rounded-full p-1.5 text-neutral-500 hover:bg-black/5 dark:hover:bg-white/10 md:inline-flex"><i data-lucide="x" class="h-4 w-4"></i></button>
+          </div>
+          <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Your personal UK Account ID is automatically assigned from your verified details.</p>
+          <form id="signupForm" class="mt-4 space-y-3">
+            <div><label class="text-[11px] font-semibold">Full Name</label><input id="suName" type="text" value="Aarav Sharma" required class="fp-input mt-1 w-full rounded-2xl px-3.5 py-2 text-xs" /></div>
+            <div><label class="text-[11px] font-semibold">Email Address</label><input id="suEmail" type="email" value="aarav.sharma@londonfin.co.uk" required class="fp-input mt-1 w-full rounded-2xl px-3.5 py-2 text-xs" /></div>
+            <div><label class="text-[11px] font-semibold">UK Mobile Number</label><input id="suPhone" type="tel" value="+44 7700 900412" required class="fp-input mt-1 w-full rounded-2xl px-3.5 py-2 font-mono text-xs" /></div>
+            <div>
+              <label class="text-[11px] font-semibold">Account Type</label>
+              <select id="suRole" class="fp-input mt-1 w-full rounded-2xl px-3.5 py-2 text-xs font-semibold">
+                <option value="user">Personal Banking</option>
+                <option value="client">Client Wealth &amp; Treasury</option>
+                <option value="developer">Developer Access</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between rounded-2xl bg-brand-beige px-3.5 py-2.5 text-xs text-brand-black">
+              <span class="font-semibold">Assigned Account ID</span>
+              <span id="liveSignupUniqueId" class="font-mono font-extrabold">UKF-USR-00000000</span>
+            </div>
+            <button type="submit" class="w-full rounded-full bg-brand-black py-2.5 text-xs font-extrabold text-brand-lime transition hover:opacity-90 dark:bg-brand-lime dark:text-brand-black">
+              Create Account &amp; Sign In
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADD UK CARD MODAL ================= -->
+  <div id="addCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-[2rem] bg-brand-white p-6 text-brand-black shadow-2xl dark:bg-neutral-900 dark:text-brand-white">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Link UK Card</h3>
+        <button type="button" id="closeAddCardModalBtn" class="rounded-full p-1.5 text-neutral-500 hover:bg-black/5 dark:hover:bg-white/10"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <form id="addCardForm" class="mt-4 space-y-3">
+        <div><label class="text-[11px] font-semibold">UK Bank Name</label><input id="cardBank" type="text" value="HSBC UK Advance" required class="fp-input mt-1 w-full rounded-2xl px-3.5 py-2 text-xs" /></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="text-[11px] font-semibold">Network</label><select id="cardNetwork" class="fp-input mt-1 w-full rounded-2xl px-3 py-2 text-xs font-semibold"><option value="Visa">Visa</option><option value="Mastercard">Mastercard</option></select></div>
+          <div><label class="text-[11px] font-semibold">Card Finish</label><select id="cardVariant" class="fp-input mt-1 w-full rounded-2xl px-3 py-2 text-xs font-semibold"><option value="obsidian">Obsidian Black</option><option value="lime">Lime Green</option><option value="beige">Warm Beige</option></select></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="text-[11px] font-semibold">Opening Balance (£)</label><input id="cardBalance" type="number" min="100" value="4500" required class="fp-input mt-1 w-full rounded-2xl px-3 py-2 font-mono text-xs font-bold" /></div>
+          <div><label class="text-[11px] font-semibold">Last 4 Digits</label><input id="cardLast4" type="text" maxlength="4" value="6192" required class="fp-input mt-1 w-full rounded-2xl px-3 py-2 font-mono text-xs" /></div>
+        </div>
+        <button type="submit" class="w-full rounded-full bg-brand-lime py-2.5 text-xs font-extrabold text-brand-black transition hover:brightness-95">Add Card</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[90] flex flex-col gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DETERMINISTIC ACCOUNT ID, PASSWORD STRENGTH & FORMATTER
+    // =========================================================================
+    function generateUniqueUserId(email, phone, role = 'user') {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanPhone = String(phone || '').replace(/[^0-9+]/g, '');
+      const seed = cleanEmail + '|' + cleanPhone;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < seed.length; i++) {
+        const ch = seed.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ch + i;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      const hex = ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(4, '0')).slice(0, 8).toUpperCase();
+      const prefix = role === 'client' ? 'CLI' : role === 'developer' ? 'DEV' : 'USR';
+      return `UKF-${prefix}-${hex}`;
+    }
+
+    function evaluatePasswordStrength(pw) {
+      const rules = {
+        len: pw.length >= 8,
+        case: /[A-Z]/.test(pw) && /[a-z]/.test(pw),
+        num: /[0-9]/.test(pw),
+        sym: /[^A-Za-z0-9]/.test(pw)
+      };
+      const score = Object.values(rules).filter(Boolean).length;
+      return { rules, score, isStrong: score === 4 };
+    }
+
+    function formatGBP(val, showSign = false) {
+      const abs = Math.abs(Number(val) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (val < 0) return `-£${abs}`;
+      if (showSign && val > 0) return `+£${abs}`;
+      return `£${abs}`;
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE (AUTH-GATED)
+    // =========================================================================
+    const DEMO_PROFILES = {
+      user: { name: 'Oliver Kensington', email: 'oliver.kensington@finpulse.co.uk', phone: '+44 7700 900124', role: 'user', provider: 'Personal Account', sortCode: '20-45-18', accountNo: '48291034', initials: 'OK' },
+      client: { name: 'Amelia Thornton', email: 'amelia.thornton@thameswealth.co.uk', phone: '+44 20 7946 0821', role: 'client', provider: 'Wealth Director', sortCode: '60-00-01', accountNo: '91048275', initials: 'AT' },
+      developer: { name: 'Dev Inspector', email: 'dev.ops@finpulse.co.uk', phone: '+44 7700 900999', role: 'developer', provider: 'Engineering', sortCode: '04-00-04', accountNo: '00192837', initials: 'DV' }
+    };
+
+    const storeState = {
+      screen: 'landing',
+      isAuthenticated: false,
+      activeView: 'user',
+      previousView: 'user',
+      radialMode: 'rose',
+      activeSliceTab: 'auth',
+      budgetTab: 'budgets',
+      timeframe: '6M',
+      sortField: 'date',
+      sortDir: 'desc',
+      privacyHidden: false,
+      revealCardPan: false,
+      selectedCategory: 'ALL',
+      theme: { mode: 'system', cursorRipple: true },
+      auth: {
+        user: { ...DEMO_PROFILES.user, uniqueId: generateUniqueUserId(DEMO_PROFILES.user.email, DEMO_PROFILES.user.phone, 'user') }
+      },
+      notifications: [
+        { id: 'n1', title: 'Faster Payment Received', detail: '+£8,950.00 from Canary Wharf Retainer', time: '2h ago', unread: true },
+        { id: 'n2', title: 'Upcoming Direct Debit', detail: 'HMRC VAT Quarterly (£3,480.00) on 28 Nov', time: '5h ago', unread: true },
+        { id: 'n3', title: 'UK ISA Allowance', detail: '£5,800 remaining for 2026/27 tax year', time: 'Yesterday', unread: false }
+      ],
+      finance: {
+        totalBalance: 67611.30,
+        monthlyIncome: 12450.00,
+        monthlySpend: 3615.00,
+        budgets: [
+          { id: 'b1', category: 'Investments', spent: 1250, limit: 1666, topColor: '#c6ef4e', stroke: '#9bc42a' },
+          { id: 'b2', category: 'Travel', spent: 720, limit: 1200, topColor: '#121212', stroke: '#000000' },
+          { id: 'b3', category: 'Groceries', spent: 640, limit: 850, topColor: '#eaecdf', stroke: '#c5c9b6' },
+          { id: 'b4', category: 'Dining', spent: 410, limit: 500, topColor: '#d9f682', stroke: '#a9cf3a' },
+          { id: 'b5', category: 'Transport', spent: 310, limit: 400, topColor: '#3a3c37', stroke: '#1f211d' },
+          { id: 'b6', category: 'Utilities', spent: 285, limit: 350, topColor: '#ffffff', stroke: '#d4d7cc' }
+        ],
+        pots: [
+          { id: 'p1', name: 'Stocks & Shares ISA', saved: 14200, target: 20000, rate: 'Tax-Free' },
+          { id: 'p2', name: 'Lake District Retreat', saved: 1850, target: 2500, rate: '4.6% AER' },
+          { id: 'p3', name: 'HMRC Tax Buffer', saved: 6400, target: 8000, rate: '4.8% AER' }
+        ],
+        contacts: [
+          { name: 'Charlotte Davies', initials: 'CD', sortCode: '20-45-18', accountNo: '88291044', bank: 'Barclays' },
+          { name: 'Liam Patel', initials: 'LP', sortCode: '04-00-04', accountNo: '44910283', bank: 'Monzo' },
+          { name: 'Eleanor Wright', initials: 'EW', sortCode: '60-83-71', accountNo: '19204851', bank: 'Starling' },
+          { name: 'HMRC Shipley', initials: 'HM', sortCode: '08-32-10', accountNo: '12001039', bank: 'Citibank UK' }
+        ],
+        transactions: [
+          { id: 'tx-101', merchant: 'Transport for London (TfL)', category: 'Transport', amount: -148.60, status: 'Completed', date: '2026-11-26', reference: 'Oyster Auto Top-Up' },
+          { id: 'tx-102', merchant: 'Waitrose Canary Wharf', category: 'Groceries', amount: -284.40, status: 'Completed', date: '2026-11-25', reference: 'Weekly Groceries' },
+          { id: 'tx-103', merchant: 'Octopus Energy UK', category: 'Utilities', amount: -192.15, status: 'Completed', date: '2026-11-24', reference: 'Agile Tariff DD' },
+          { id: 'tx-104', merchant: 'British Airways LHR-EDI', category: 'Travel', amount: -420.00, status: 'Completed', date: '2026-11-22', reference: 'Club Europe Return' },
+          { id: 'tx-105', merchant: 'Vanguard UK S&S ISA', category: 'Investments', amount: -1250.00, status: 'Completed', date: '2026-11-20', reference: 'FTSE Global All Cap' },
+          { id: 'tx-106', merchant: 'Dishoom Shoreditch', category: 'Dining', amount: -96.50, status: 'Completed', date: '2026-11-19', reference: 'Client Dinner' },
+          { id: 'tx-107', merchant: 'HMRC VAT Quarterly', category: 'Tax', amount: -3480.00, status: 'Scheduled', date: '2026-11-28', reference: 'VRN-GB84920192' },
+          { id: 'tx-108', merchant: 'Canary Wharf Retainer', category: 'Payroll', amount: 8950.00, status: 'Completed', date: '2026-11-18', reference: 'FPS-IN-2026-11' }
+        ],
+        clients: [
+          { id: 'cl-1', name: 'Thames Logistics Ltd', aum: 482000, vatReserve: 42500, yield: '5.1%', status: 'Active' },
+          { id: 'cl-2', name: 'Kensington BioLabs PLC', aum: 1240000, vatReserve: 118400, yield: '6.4%', status: 'Active' },
+          { id: 'cl-3', name: 'Edinburgh Renewables LLP', aum: 695000, vatReserve: 61200, yield: '5.8%', status: 'Review' },
+          { id: 'cl-4', name: 'Mayfair Property Trust', aum: 940000, vatReserve: 84000, yield: '4.9%', status: 'Active' }
+        ]
+      },
+      cards: [
+        { id: 'c1', bank: 'Barclays UK Premier', network: 'Visa', pan: '4539 8821 4019 4821', last4: '4821', cvv: '842', expiry: '09/28', balance: 18420.50, variant: 'obsidian', frozen: false },
+        { id: 'c2', bank: 'Monzo Flex UK', network: 'Mastercard', pan: '5355 2290 7741 9034', last4: '9034', cvv: '319', expiry: '11/27', balance: 6240.80, variant: 'lime', frozen: false },
+        { id: 'c3', bank: 'Starling Business UK', network: 'Mastercard', pan: '5299 6104 3382 7712', last4: '7712', cvv: '605', expiry: '04/29', balance: 42950.00, variant: 'beige', frozen: false }
+      ],
+      auditLog: [],
+      lastApiOutput: { info: 'Run a GraphQL query or Axios endpoint test to inspect payloads.' }
+    };
+
+    const TIMEFRAME_DATA = {
+      '7D': { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], income: [450, 0, 1200, 320, 2100, 0, 180], spend: [120, 84, 210, 148, 290, 165, 95] },
+      '1M': { labels: ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4'], income: [3100, 2850, 3400, 3100], spend: [920, 840, 1020, 835] },
+      '6M': { labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'], income: [10800, 11200, 11900, 11450, 12100, 12450], spend: [4100, 3890, 4250, 3720, 3910, 3615] },
+      '1Y': { labels: ['Q1', 'Q2', 'Q3', 'Q4'], income: [32400, 34100, 35800, 36900], spend: [12100, 11850, 12400, 11245] }
+    };
+
+    function dispatchAction(type, payload) {
+      storeState.auditLog.unshift({ id: 'act-' + Date.now(), type, time: new Date().toLocaleTimeString('en-GB'), payload });
+      if (storeState.auditLog.length > 35) storeState.auditLog.pop();
+      document.getElementById('actionBadge').textContent = String(storeState.auditLog.length);
+      renderDevConsole();
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'flex items-center gap-2 rounded-2xl bg-brand-black px-4 py-3 text-xs font-bold text-brand-lime shadow-xl border border-brand-lime/30';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    // =========================================================================
+    // 3. BRANDED RELOAD ANIMATION CONTROLLER
+    // =========================================================================
+    function triggerReloadAnimation(label = 'Syncing FinPulse UK', onComplete = null) {
+      const overlay = document.getElementById('reloadOverlay');
+      document.getElementById('reloadLabel').textContent = label;
+      overlay.classList.remove('is-hidden');
+      setTimeout(() => {
+        if (onComplete) onComplete();
+        overlay.classList.add('is-hidden');
+      }, 600);
+    }
+
+    // =========================================================================
+    // 4. THREE.JS MINIMAL ARCHITECTURAL WAVE FIELD (UI/UX EDITION)
+    // =========================================================================
+    function initThreeLandingBg() {
+      const canvas = document.getElementById('threeHeroCanvas');
+      if (!canvas || !window.THREE) return;
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x000000, 0.055);
+
+        const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 3.6, 10.5);
+        camera.lookAt(0, -0.8, 0);
+
+        // Minimalist undulating dot-wave plane (Stripe / Linear luxury aesthetic)
+        const cols = 48;
+        const rows = 28;
+        const sep = 0.56;
+        const count = cols * rows;
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const baseX = new Float32Array(count);
+        const baseZ = new Float32Array(count);
+
+        const limeCol = new THREE.Color(0xc6ef4e);
+        const beigeCol = new THREE.Color(0xeaecdf);
+
+        let idx = 0;
+        for (let ix = 0; ix < cols; ix++) {
+          for (let iz = 0; iz < rows; iz++) {
+            const x = (ix - cols / 2) * sep;
+            const z = (iz - rows / 2) * sep - 1.5;
+            positions[idx * 3] = x;
+            positions[idx * 3 + 1] = -1.6;
+            positions[idx * 3 + 2] = z;
+            baseX[idx] = x;
+            baseZ[idx] = z;
+
+            const mix = (ix / cols) * 0.65 + (iz / rows) * 0.35;
+            const c = beigeCol.clone().lerp(limeCol, mix * 0.72);
+            colors[idx * 3] = c.r;
+            colors[idx * 3 + 1] = c.g;
+            colors[idx * 3 + 2] = c.b;
+            idx++;
+          }
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const mat = new THREE.PointsMaterial({
+          size: 0.055,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.52,
+          sizeAttenuation: true
+        });
+        const wavePoints = new THREE.Points(geo, mat);
+        scene.add(wavePoints);
+
+        // Two whisper-thin orbital horizon rings for refined depth
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0xc6ef4e, transparent: true, opacity: 0.11, side: THREE.DoubleSide });
+        const ring1 = new THREE.Mesh(new THREE.RingGeometry(4.6, 4.625, 96), ringMat);
+        ring1.rotation.x = Math.PI * 0.44;
+        ring1.position.set(-2.4, -1.2, -3.5);
+        scene.add(ring1);
+
+        const ring2 = new THREE.Mesh(new THREE.RingGeometry(6.4, 6.42, 96), new THREE.MeshBasicMaterial({ color: 0xeaecdf, transparent: true, opacity: 0.07, side: THREE.DoubleSide }));
+        ring2.rotation.x = Math.PI * 0.47;
+        ring2.position.set(-2.4, -1.3, -3.5);
+        scene.add(ring2);
+
+        const mouse = { x: 0, y: 0 };
+        window.addEventListener('mousemove', (e) => {
+          mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+          mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        let phase = 0;
+        function animateThree() {
+          requestAnimationFrame(animateThree);
+          if (storeState.screen !== 'landing') return;
+          phase += 0.011;
+          const posAttr = geo.attributes.position;
+          const arr = posAttr.array;
+          for (let i = 0; i < count; i++) {
+            const x = baseX[i];
+            const z = baseZ[i];
+            arr[i * 3 + 1] = -1.75 + Math.sin(x * 0.42 + phase) * 0.34 + Math.cos(z * 0.38 + phase * 0.85) * 0.28;
+          }
+          posAttr.needsUpdate = true;
+
+          ring1.rotation.z += 0.0008;
+          ring2.rotation.z -= 0.0005;
+
+          camera.position.x += (mouse.x * 0.55 - camera.position.x) * 0.025;
+          camera.position.y += (3.6 - mouse.y * 0.35 - camera.position.y) * 0.025;
+          camera.lookAt(0, -0.8, 0);
+          renderer.render(scene, camera);
+        }
+        animateThree();
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 5. ULTIMATE 2D STATIC BLOB-STYLE RADIAL GRAPH (SVG PRODUCTION UI)
+    // =========================================================================
+    function buildStaticBlobPath(cx, cy, startAngle, endAngle, innerR, outerR) {
+      const mid = (startAngle + endAngle) / 2;
+      const span = endAngle - startAngle;
+      const a1 = startAngle + span * 0.1;
+      const a2 = endAngle - span * 0.1;
+      const bulge1 = startAngle + span * 0.26;
+      const bulge2 = endAngle - span * 0.26;
+
+      const x0 = cx + Math.cos(a1) * innerR;
+      const y0 = cy + Math.sin(a1) * innerR;
+      const c1x = cx + Math.cos(a1) * (outerR * 0.72);
+      const c1y = cy + Math.sin(a1) * (outerR * 0.72);
+      const b1x = cx + Math.cos(bulge1) * (outerR * 1.02);
+      const b1y = cy + Math.sin(bulge1) * (outerR * 1.02);
+      const mx = cx + Math.cos(mid) * (outerR * 1.05);
+      const my = cy + Math.sin(mid) * (outerR * 1.05);
+      const b2x = cx + Math.cos(bulge2) * (outerR * 1.02);
+      const b2y = cy + Math.sin(bulge2) * (outerR * 1.02);
+      const c2x = cx + Math.cos(a2) * (outerR * 0.72);
+      const c2y = cy + Math.sin(a2) * (outerR * 0.72);
+      const x3 = cx + Math.cos(a2) * innerR;
+      const y3 = cy + Math.sin(a2) * innerR;
+
+      return `M ${x0.toFixed(1)} ${y0.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${b1x.toFixed(1)} ${b1y.toFixed(1)}, ${mx.toFixed(1)} ${my.toFixed(1)} C ${b2x.toFixed(1)} ${b2y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${x3.toFixed(1)} ${y3.toFixed(1)} Q ${cx} ${cy}, ${x0.toFixed(1)} ${y0.toFixed(1)} Z`;
+    }
+
+    function renderStaticRadialBlob() {
+      const svg = document.getElementById('windRoseChart');
+      if (!svg) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const darkColors = ['#c6ef4e', '#f6f7f7', '#94a382', '#a3d929', '#5b6355', '#eaecdf'];
+      const budgets = storeState.finance.budgets.map((b, i) => ({
+        ...b,
+        topColor: isDark ? darkColors[i % darkColors.length] : b.topColor,
+        stroke: isDark ? 'rgba(255,255,255,0.28)' : b.stroke
+      }));
+      const totalSpent = budgets.reduce((s, b) => s + b.spent, 0);
+      const maxSpent = Math.max(...budgets.map((b) => b.spent), 1);
+      const cx = 180;
+      const cy = 150;
+      const gridColor = isDark ? 'rgba(246,247,247,0.12)' : 'rgba(0,0,0,0.08)';
+      const labelColor = isDark ? '#e8ebe2' : '#252722';
+
+      if (storeState.radialMode === 'rings') {
+        const rings = budgets.map((b, idx) => {
+          const r = 108 - idx * 13;
+          const circ = 2 * Math.PI * r;
+          const pct = Math.min(1, b.spent / Math.max(b.limit, 1));
+          const dash = (circ * pct).toFixed(1);
+          const strokeCol = b.topColor === '#ffffff' ? '#8c9085' : b.topColor;
+          const isActive = storeState.selectedCategory === b.category;
+          return `
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${gridColor}" stroke-width="8" />
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${strokeCol}" stroke-width="${isActive ? 10 : 8}"
+              stroke-linecap="round" stroke-dasharray="${dash} ${circ.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"
+              class="cursor-pointer transition-all"
+              onmouseenter="hoverBlobPetal(${idx})" onmouseleave="leaveBlobPetal()" onclick="toggleCategoryFilter('${b.category}')" />
+          `;
+        }).join('');
+
+        svg.innerHTML = `
+          ${rings}
+          <circle cx="${cx}" cy="${cy}" r="30" fill="${isDark ? '#c6ef4e' : '#000000'}" />
+          <text id="blobHubVal" x="${cx}" y="${cy - 2}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="800" fill="${isDark ? '#000000' : '#c6ef4e'}">£${totalSpent.toLocaleString('en-GB')}</text>
+          <text id="blobHubSub" x="${cx}" y="${cy + 12}" text-anchor="middle" font-family="Inter" font-size="8" font-weight="700" fill="${isDark ? '#1a1a1a' : '#eaecdf'}">TOTAL</text>
+        `;
+        return;
+      }
+
+      // 2D STATIC ORGANIC BLOB WIND ROSE
+      const maxR = 104;
+      const innerR = 26;
+      const step = (Math.PI * 2) / budgets.length;
+
+      const guideRings = [0.42, 0.72, 1.0].map((ratio) => `
+        <circle cx="${cx}" cy="${cy}" r="${(maxR * ratio).toFixed(1)}" fill="none" stroke="${gridColor}" stroke-width="1" stroke-dasharray="3 4" />
+      `).join('');
+
+      const petalsMarkup = budgets.map((b, idx) => {
+        const start = -Math.PI / 2 - step / 2 + idx * step;
+        const end = start + step;
+        const mid = (start + end) / 2;
+        const norm = 0.44 + 0.56 * Math.sqrt(b.spent / maxSpent);
+        const outerR = maxR * norm;
+        const pathD = buildStaticBlobPath(cx, cy, start, end, innerR, outerR);
+        const isActive = storeState.selectedCategory === b.category;
+        const pctShare = Math.round((b.spent / Math.max(totalSpent, 1)) * 100);
+
+        const cosM = Math.cos(mid);
+        const sinM = Math.sin(mid);
+        const anchor = cosM > 0.25 ? 'start' : cosM < -0.25 ? 'end' : 'middle';
+        const radialPad = Math.abs(cosM) > 0.25 ? 16 : 20;
+        const lx = cx + cosM * (outerR + radialPad);
+        const ly = cy + sinM * (outerR + radialPad);
+        const dotX = cx + cosM * (outerR + 7);
+        const dotY = cy + sinM * (outerR + 7);
+
+        return `
+          <g class="blob-petal ${isActive ? 'is-active' : ''}" onmouseenter="hoverBlobPetal(${idx})" onmouseleave="leaveBlobPetal()" onclick="toggleCategoryFilter('${b.category}')">
+            <path d="${pathD}" fill="${b.topColor}" stroke="${isActive ? '#c6ef4e' : b.stroke}" stroke-width="${isActive ? 2.5 : 1.2}" />
+            <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="2.2" fill="${isDark ? '#c6ef4e' : '#000000'}" opacity="0.55" />
+            <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" font-family="Inter" font-size="10.5" font-weight="700" fill="${labelColor}">${b.category}</text>
+            <text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="${anchor}" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="${isDark ? '#c6ef4e' : '#525252'}">${pctShare}%</text>
+          </g>
+        `;
+      }).join('');
+
+      svg.innerHTML = `
+        ${guideRings}
+        ${petalsMarkup}
+        <circle cx="${cx}" cy="${cy}" r="31" fill="${isDark ? '#c6ef4e' : '#000000'}" stroke="${isDark ? '#000000' : '#c6ef4e'}" stroke-width="2.5" />
+        <text id="blobHubVal" x="${cx}" y="${cy - 2}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="800" fill="${isDark ? '#000000' : '#c6ef4e'}">£${totalSpent.toLocaleString('en-GB')}</text>
+        <text id="blobHubSub" x="${cx}" y="${cy + 11}" text-anchor="middle" font-family="Inter" font-size="7.5" font-weight="700" fill="${isDark ? '#1a1a1a' : '#eaecdf'}">TOTAL GBP</text>
+      `;
+    }
+
+    function hoverBlobPetal(idx) {
+      const svg = document.getElementById('windRoseChart');
+      svg.classList.add('has-hover');
+      const b = storeState.finance.budgets[idx];
+      if (!b) return;
+      const pct = Math.round((b.spent / Math.max(b.limit, 1)) * 100);
+      document.getElementById('wrTipCat').textContent = b.category;
+      document.getElementById('wrTipVal').textContent = formatGBP(b.spent);
+      document.getElementById('wrTipSub').textContent = `${pct}% of ${formatGBP(b.limit)} · Click to filter`;
+      document.getElementById('windRoseTooltip').classList.remove('hidden');
+
+      const hubVal = document.getElementById('blobHubVal');
+      const hubSub = document.getElementById('blobHubSub');
+      if (hubVal) hubVal.textContent = `£${b.spent}`;
+      if (hubSub) hubSub.textContent = b.category.toUpperCase();
+    }
+
+    function leaveBlobPetal() {
+      const svg = document.getElementById('windRoseChart');
+      svg.classList.remove('has-hover');
+      document.getElementById('windRoseTooltip').classList.add('hidden');
+      const total = storeState.finance.budgets.reduce((s, b) => s + b.spent, 0);
+      const hubVal = document.getElementById('blobHubVal');
+      const hubSub = document.getElementById('blobHubSub');
+      if (hubVal) hubVal.textContent = `£${total.toLocaleString('en-GB')}`;
+      if (hubSub) hubSub.textContent = 'TOTAL GBP';
+    }
+
+    function toggleCategoryFilter(cat) {
+      storeState.selectedCategory = storeState.selectedCategory === cat ? 'ALL' : cat;
+      document.getElementById('txCategoryFilter').value = storeState.selectedCategory;
+      renderStaticRadialBlob();
+      renderWindRoseLegend();
+      renderTransactions();
+      dispatchAction('analytics/filterCategory', { category: storeState.selectedCategory });
+      showToast(storeState.selectedCategory === 'ALL' ? 'Showing all categories' : `Filtered ledger to ${cat}`);
+    }
+
+    function renderWindRoseLegend() {
+      const total = storeState.finance.budgets.reduce((s, b) => s + b.spent, 0);
+      document.getElementById('windRoseHighlightPill').textContent = `£${total.toLocaleString('en-GB')}`;
+      document.getElementById('windRoseLegend').innerHTML = storeState.finance.budgets.map((b) => {
+        const active = storeState.selectedCategory === b.category;
+        return `
+          <button type="button" onclick="toggleCategoryFilter('${b.category}')" class="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${active ? 'bg-brand-black text-brand-lime ring-2 ring-brand-lime' : 'bg-brand-beige text-brand-black hover:bg-brand-lime dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-brand-lime dark:hover:text-brand-black'}">
+            <span class="h-2 w-2 rounded-full border border-black/20" style="background:${b.topColor}"></span>
+            <span>${b.category}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. SPENDING PATTERNS & CLIENT CHARTS
+    // =========================================================================
+    let spendingChart = null;
+    let clientChart = null;
+
+    function renderCharts() {
+      if (storeState.screen !== 'app') return;
+      renderStaticRadialBlob();
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(246,247,247,0.08)' : 'rgba(0,0,0,0.06)';
+      const tickColor = isDark ? '#a3a89d' : '#52544c';
+
+      const spCtx = document.getElementById('spendingChart');
+      if (spCtx) {
+        if (spendingChart) spendingChart.destroy();
+        const tf = TIMEFRAME_DATA[storeState.timeframe];
+        const savingsSeries = tf.income.map((v, i) => Math.max(0, Math.round((v - tf.spend[i]) * 0.62)));
+        const netSeries = tf.income.map((v, i) => Math.max(0, v - tf.spend[i]));
+        spendingChart = new Chart(spCtx, {
+          type: 'bar',
+          data: {
+            labels: tf.labels,
+            datasets: [
+              { label: 'Inflow (£)', data: tf.income, backgroundColor: '#c6ef4e', borderRadius: 8, borderSkipped: false, maxBarThickness: 18 },
+              { label: 'ISA & Pots (£)', data: savingsSeries, backgroundColor: isDark ? '#707868' : '#b7bca8', borderRadius: 8, borderSkipped: false, maxBarThickness: 18 },
+              { label: 'Expenses (£)', data: tf.spend, backgroundColor: isDark ? '#f6f7f7' : '#111111', borderRadius: 8, borderSkipped: false, maxBarThickness: 18 },
+              { type: 'line', label: 'Net Surplus (£)', data: netSeries, borderColor: isDark ? '#c6ef4e' : '#000000', backgroundColor: '#c6ef4e', borderWidth: 2.5, tension: 0.35, pointRadius: 3.5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { display: false }, ticks: { color: tickColor, font: { weight: '600' } } },
+              y: { grid: { color: gridColor }, ticks: { color: tickColor, callback: (v) => '£' + v } }
+            },
+            plugins: { legend: { labels: { color: tickColor, usePointStyle: true, boxWidth: 8, font: { weight: '600' } } } }
+          }
+        });
+      }
+
+      const clCtx = document.getElementById('clientChart');
+      if (clCtx) {
+        if (clientChart) clientChart.destroy();
+        clientChart = new Chart(clCtx, {
+          type: 'bar',
+          data: {
+            labels: storeState.finance.clients.map((c) => c.name.split(' ')[0]),
+            datasets: [
+              { label: 'Managed AUM (£)', data: storeState.finance.clients.map((c) => c.aum), backgroundColor: '#c6ef4e', borderRadius: 12 },
+              { label: 'HMRC VAT Reserve (£)', data: storeState.finance.clients.map((c) => c.vatReserve), backgroundColor: isDark ? '#f6f7f7' : '#000000', borderRadius: 12 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { display: false }, ticks: { color: tickColor } },
+              y: { grid: { color: gridColor }, ticks: { color: tickColor, callback: (v) => '£' + (v / 1000) + 'k' } }
+            },
+            plugins: { legend: { labels: { color: tickColor } } }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 7. STRICT AUTH GATE, LANDING TABS, ERROR PAGES & LEGAL MODAL
+    // =========================================================================
+    function showScreen(screenName, reloadMsg = null) {
+      if (screenName === 'app' && !storeState.isAuthenticated) {
+        showToast('Please sign in first to access your UK dashboard');
+        focusLandingTab('login');
+        return;
+      }
+      const apply = () => {
+        storeState.screen = screenName;
+        const landing = document.getElementById('landingScreen');
+        const app = document.getElementById('appShellScreen');
+        landing.classList.toggle('hidden', screenName !== 'landing');
+        app.classList.toggle('hidden', screenName !== 'app');
+        app.classList.toggle('flex', screenName === 'app');
+        if (screenName === 'app') {
+          renderNavigation();
+          renderCharts();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      if (reloadMsg) {
+        triggerReloadAnimation(reloadMsg, apply);
+      } else {
+        apply();
+      }
+    }
+
+    function signOutToLanding() {
+      storeState.isAuthenticated = false;
+      dispatchAction('auth/logout', {});
+      showScreen('landing', 'Signing out securely...');
+    }
+
+    function enterAppWithRole(role) {
+      const p = DEMO_PROFILES[role] || DEMO_PROFILES.user;
+      storeState.isAuthenticated = true;
+      storeState.auth.user = { ...p, uniqueId: generateUniqueUserId(p.email, p.phone, role) };
+      storeState.activeView = role;
+      dispatchAction('auth/loginDemo/fulfilled', { role, uniqueId: storeState.auth.user.uniqueId });
+      renderProfile();
+      showScreen('app', `Opening ${p.provider}...`);
+    }
+
+    function focusLandingTab(tab) {
+      const card = document.getElementById('landingAuthCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const loginPanel = document.getElementById('landingLoginPanel');
+      const signupForm = document.getElementById('landingSignupForm');
+      const linkForm = document.getElementById('landingLinkBankForm');
+      loginPanel.classList.toggle('hidden', tab !== 'login');
+      signupForm.classList.toggle('hidden', tab !== 'signup');
+      linkForm.classList.toggle('hidden', tab !== 'link');
+
+      const headingMap = {
+        login: 'Sign In Required',
+        signup: 'Open UK Bank Account',
+        link: 'Link Existing UK Bank'
+      };
+      document.getElementById('authCardHeading').textContent = headingMap[tab] || 'Sign In Required';
+
+      [
+        ['landingTabLogin', 'login'],
+        ['landingTabSignup', 'signup'],
+        ['landingTabLink', 'link']
+      ].forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        el.className = key === tab ? 'rounded-full bg-brand-black px-2.5 py-1 text-brand-lime' : 'rounded-full px-2.5 py-1 text-neutral-600';
+      });
+      if (tab === 'signup') updateSignupPreviewId();
+    }
+
+    function scrollToLandingSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    const ERROR_COPY = {
+      '404': ['ERROR 404', 'Page not found', 'The UK account route or financial statement you requested could not be located.'],
+      '500': ['ERROR 500', 'Temporary banking rail interruption', 'Our Faster Payments gateway encountered an unexpected delay. Your funds remain safe.'],
+      '403': ['ERROR 403', 'Restricted workspace access', 'Your current profile role does not have permission to view this corporate treasury resource.']
+    };
+
+    function openErrorPage(code) {
+      if (!storeState.isAuthenticated) {
+        showToast('Sign in to access developer error boundaries');
+        return;
+      }
+      const copy = ERROR_COPY[code] || ERROR_COPY['404'];
+      document.getElementById('errorCodeBadge').textContent = copy[0];
+      document.getElementById('errorHeadline').textContent = copy[1];
+      document.getElementById('errorMessage').textContent = copy[2];
+      if (storeState.activeView !== 'error') storeState.previousView = storeState.activeView;
+      storeState.activeView = 'error';
+      renderNavigation();
+      dispatchAction('router/errorBoundary', { code });
+    }
+
+    function returnFromError() {
+      storeState.activeView = storeState.previousView || 'user';
+      renderNavigation();
+    }
+
+    function openLegalModal(tab = 'privacy') {
+      const modal = document.getElementById('legalModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      ['privacy', 'cookies', 'terms'].forEach((t) => {
+        document.getElementById('legal-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.legal-tab-btn').forEach((btn) => {
+        const active = btn.dataset.legal === tab;
+        btn.className = 'legal-tab-btn rounded-full px-3.5 py-1.5 text-xs font-bold ' + (active ? 'bg-brand-black text-brand-lime' : 'text-neutral-600 dark:text-neutral-300');
+      });
+    }
+
+    // =========================================================================
+    // 8. PASSWORD STRENGTH LIVE UI
+    // =========================================================================
+    function updatePasswordStrengthUI() {
+      const pw = document.getElementById('lsuPassword').value;
+      const { rules, score } = evaluatePasswordStrength(pw);
+      const bars = document.querySelectorAll('#pwStrengthBars span');
+      const colors = ['bg-red-500', 'bg-amber-500', 'bg-yellow-400', 'bg-emerald-500'];
+      const labels = ['Enter password', 'Weak', 'Fair', 'Good', 'Strong'];
+
+      bars.forEach((bar, i) => {
+        bar.className = 'h-1.5 rounded-full transition-colors ' + (i < score ? colors[score - 1] : 'bg-black/10');
+      });
+      const lbl = document.getElementById('pwStrengthLabel');
+      lbl.textContent = labels[score];
+      lbl.className = 'text-[11px] font-bold ' + (score === 4 ? 'text-emerald-700' : score >= 2 ? 'text-amber-600' : 'text-neutral-500');
+
+      const ruleLabels = {
+        len: '8+ characters',
+        case: 'Upper & lowercase',
+        num: 'At least 1 number',
+        sym: 'Special symbol (!@#$)'
+      };
+      document.querySelectorAll('#pwChecklist span').forEach((el) => {
+        const ok = rules[el.dataset.rule];
+        el.textContent = (ok ? '✓ ' : '○ ') + ruleLabels[el.dataset.rule];
+        el.className = 'flex items-center gap-1 ' + (ok ? 'font-bold text-emerald-700' : 'text-neutral-500');
+      });
+      document.getElementById('signupPwError').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 9. THEME, PRIVACY, NOTIFICATIONS & RENDERERS
+    // =========================================================================
+    function applyTheme(mode, shouldLog = false) {
+      storeState.theme.mode = mode;
+      try { localStorage.setItem('finpulse_uk_theme', mode); } catch (_) {}
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+      document.documentElement.classList.toggle('dark', isDark);
+
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        const active = btn.dataset.theme === mode;
+        btn.className = 'theme-btn rounded-full p-1.5 transition ' + (active ? 'bg-brand-lime text-brand-black' : 'text-neutral-300 hover:text-white');
+      });
+      if (shouldLog) dispatchAction('theme/setThemeMode', { mode, resolvedDark: isDark });
+      renderCharts();
+    }
+
+    function applyPrivacy() {
+      document.querySelectorAll('.sensitive-val').forEach((el) => {
+        el.classList.toggle('privacy-blur', storeState.privacyHidden);
+      });
+    }
+
+    function renderNotifications() {
+      const unread = storeState.notifications.some((n) => n.unread);
+      document.getElementById('notifDot').classList.toggle('hidden', !unread);
+      document.getElementById('notifList').innerHTML = storeState.notifications.map((n) => `
+        <div class="rounded-2xl p-2.5 ${n.unread ? 'bg-brand-beige/80 dark:bg-white/10' : 'bg-black/[0.03] dark:bg-white/[0.03]'}">
+          <div class="flex items-center justify-between font-bold"><span>${n.title}</span><span class="text-[11px] font-medium opacity-60">${n.time}</span></div>
+          <p class="mt-0.5 text-[11px] opacity-80">${n.detail}</p>
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('pointerdown', (e) => {
+      if (!storeState.theme.cursorRipple) return;
+      const ripple = document.createElement('span');
+      ripple.className = 'cursor-ripple';
+      ripple.style.left = e.clientX + 'px';
+      ripple.style.top = e.clientY + 'px';
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 540);
+    });
+
+    function renderProfile() {
+      const u = storeState.auth.user;
+      document.getElementById('profileAvatar').textContent = u.initials;
+      document.getElementById('profileName').textContent = u.name;
+      document.getElementById('profileRoleLabel').textContent = u.provider;
+      document.getElementById('profileUniqueId').textContent = u.uniqueId;
+      document.getElementById('ukSortBadge').textContent = `${u.sortCode} · ${u.accountNo}`;
+
+      document.querySelectorAll('.role-pill').forEach((btn) => {
+        const active = btn.dataset.role === u.role;
+        btn.className = 'role-pill rounded-full py-1 text-[11px] font-bold uppercase transition-all ' + (active ? 'bg-brand-lime text-brand-black' : 'bg-white/10 text-neutral-300 hover:bg-white/20');
+      });
+    }
+
+    function renderNavigation() {
+      ['user', 'client', 'developer', 'error'].forEach((v) => {
+        document.getElementById('view-' + v).classList.toggle('hidden', storeState.activeView !== v);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.view === storeState.activeView;
+        btn.className = 'nav-btn flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-all ' + (active ? 'bg-brand-lime text-brand-black font-bold shadow-sm' : 'text-neutral-300 hover:bg-white/10 hover:text-brand-white');
+      });
+
+      const firstName = storeState.auth.user.name.split(' ')[0];
+      const titles = {
+        user: [`Good evening, ${firstName}`, 'Your UK accounts, radial expense analytics, and instant Faster Payments'],
+        client: ['Client Wealth & Treasury', 'Multi-client UK AUM monitoring, HMRC VAT escrows, and capital allocation'],
+        developer: ['Developer Console', 'Inspect live dispatched actions, normalized state slices, APIs, and error boundaries'],
+        error: ['System Status & Recovery', 'Diagnostic error boundary view']
+      };
+      const pair = titles[storeState.activeView] || titles.user;
+      document.getElementById('pageTitle').textContent = pair[0];
+      document.getElementById('pageSubtitle').textContent = pair[1];
+      if (storeState.activeView === 'client' || storeState.activeView === 'user') setTimeout(renderCharts, 30);
+    }
+
+    function renderKpis() {
+      const f = storeState.finance;
+      document.getElementById('kpiBalance').textContent = formatGBP(f.totalBalance);
+      document.getElementById('kpiIncome').textContent = formatGBP(f.monthlyIncome);
+      document.getElementById('kpiSpend').textContent = formatGBP(f.monthlySpend);
+      const rate = f.monthlyIncome > 0 ? Math.max(0, Math.round(((f.monthlyIncome - f.monthlySpend) / f.monthlyIncome) * 100)) : 0;
+      document.getElementById('kpiSavings').textContent = rate + '%';
+      applyPrivacy();
+    }
+
+    function renderCards() {
+      const activeCount = storeState.cards.filter((c) => !c.frozen).length;
+      document.getElementById('cardsCountBadge').textContent = `${activeCount} Active`;
+      document.getElementById('cardsList').innerHTML = storeState.cards.map((card) => {
+        const style = card.variant === 'lime' ? 'bg-brand-lime text-brand-black' : card.variant === 'obsidian' ? 'bg-brand-black text-brand-white' : 'bg-brand-beige text-brand-black';
+        const displayPan = storeState.revealCardPan ? `${card.pan} · CVV ${card.cvv}` : `•••• •••• •••• ${card.last4}`;
+        return `
+          <div class="bank-card relative overflow-hidden rounded-2xl p-4 ${style} ${card.frozen ? 'opacity-50 grayscale' : ''}">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2"><span class="inline-block h-5 w-7 rounded-md border border-current/25 bg-current/15"></span><span class="text-xs font-extrabold tracking-tight">${card.bank}</span></div>
+              <span class="text-[11px] font-extrabold tracking-wider uppercase opacity-80">${card.network}</span>
+            </div>
+            <div class="mt-3 font-mono text-[11px] tracking-widest opacity-80">${displayPan}</div>
+            <div class="mt-2.5 flex items-end justify-between">
+              <div><div class="text-[11px] opacity-65">Available · Exp ${card.expiry}</div><div class="sensitive-val font-mono text-lg font-extrabold tabular-nums">${formatGBP(card.balance)}</div></div>
+              <button type="button" onclick="toggleFreeze('${card.id}')" class="rounded-full bg-black/15 px-3 py-1 text-[11px] font-bold backdrop-blur-sm transition hover:bg-black/25">${card.frozen ? 'Unfreeze' : 'Freeze'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      applyPrivacy();
+    }
+
+    function renderContacts() {
+      document.getElementById('quickContactsRow').innerHTML = storeState.finance.contacts.map((c, idx) => `
+        <button type="button" onclick="selectContact(${idx})" class="flex shrink-0 items-center gap-2 rounded-full bg-brand-beige px-3 py-1.5 text-xs font-bold text-brand-black transition hover:bg-brand-lime">
+          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-black text-[11px] font-extrabold text-brand-lime">${c.initials}</span>
+          <span>${c.name.split(' ')[0]}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderBudgets() {
+      document.getElementById('budgetList').innerHTML = storeState.finance.budgets.map((b) => {
+        const pct = Math.min(100, Math.round((b.spent / Math.max(b.limit, 1)) * 100));
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs"><span class="font-bold">${b.category}</span><span class="font-mono text-[11px] text-neutral-500 dark:text-neutral-400 tabular-nums">${formatGBP(b.spent)} / <strong>${formatGBP(b.limit)}</strong> (${pct}%)</span></div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-brand-beige dark:bg-neutral-800"><div class="h-full rounded-full transition-all" style="width:${pct}%; background-color:${pct > 90 ? '#ef4444' : '#c6ef4e'}"></div></div>
+            <input type="range" min="150" max="2500" step="50" value="${b.limit}" oninput="updateBudget('${b.id}', this.value)" class="lime-slider h-1.5 w-full cursor-pointer" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPots() {
+      document.getElementById('potsList').innerHTML = storeState.finance.pots.map((pot) => {
+        const pct = Math.min(100, Math.round((pot.saved / pot.target) * 100));
+        return `
+          <div class="rounded-2xl bg-brand-beige/60 p-3.5 dark:bg-white/5">
+            <div class="flex items-center justify-between">
+              <div><div class="text-xs font-extrabold">${pot.name}</div><div class="text-[11px] text-neutral-500 dark:text-neutral-400">${pot.rate} · ${pct}% funded</div></div>
+              <button type="button" onclick="topUpPot('${pot.id}')" class="rounded-full bg-brand-black px-3 py-1 text-[11px] font-bold text-brand-lime transition hover:scale-105 active:scale-95 dark:bg-brand-lime dark:text-brand-black">+£50</button>
+            </div>
+            <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10"><div class="h-full rounded-full bg-brand-lime transition-all" style="width:${pct}%"></div></div>
+            <div class="mt-1.5 flex justify-between font-mono text-[11px] font-semibold"><span class="sensitive-val">${formatGBP(pot.saved)}</span><span class="opacity-60">Goal ${formatGBP(pot.target)}</span></div>
+          </div>
+        `;
+      }).join('');
+      applyPrivacy();
+    }
+
+    function renderTransactions() {
+      const query = document.getElementById('txSearchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('txCategoryFilter').value;
+      const filtered = storeState.finance.transactions
+        .filter((t) => (cat === 'ALL' || t.category === cat))
+        .filter((t) => !query || t.merchant.toLowerCase().includes(query) || t.reference.toLowerCase().includes(query))
+        .sort((a, b) => {
+          const dir = storeState.sortDir === 'asc' ? 1 : -1;
+          if (storeState.sortField === 'amount') return (a.amount - b.amount) * dir;
+          return String(a[storeState.sortField]).localeCompare(String(b[storeState.sortField])) * dir;
+        });
+
+      document.getElementById('txTableBody').innerHTML = filtered.map((t) => `
+        <tr class="transition-colors hover:bg-brand-beige/40 dark:hover:bg-white/5">
+          <td class="py-3 pr-4"><div class="font-bold">${t.merchant}</div><div class="text-[11px] text-neutral-500 dark:text-neutral-400">${t.reference}</div></td>
+          <td class="py-3 pr-4"><span class="rounded-full bg-brand-beige px-2.5 py-0.5 text-[11px] font-bold text-brand-black">${t.category}</span></td>
+          <td class="py-3 pr-4 font-mono text-xs">${t.date}</td>
+          <td class="py-3 pr-4"><span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${t.status === 'Completed' ? 'bg-brand-lime text-brand-black' : 'bg-brand-black text-brand-white'}">${t.status}</span></td>
+          <td class="sensitive-val py-3 text-right font-mono font-extrabold tabular-nums ${t.amount >= 0 ? 'text-emerald-600 dark:text-brand-lime' : ''}">${formatGBP(t.amount, true)}</td>
+        </tr>
+      `).join('');
+      applyPrivacy();
+    }
+
+    function renderClientPortal() {
+      const total = storeState.finance.clients.reduce((sum, c) => sum + c.aum, 0);
+      document.getElementById('clientTotalAum').textContent = formatGBP(total);
+      document.getElementById('clientCardsGrid').innerHTML = storeState.finance.clients.map((c) => `
+        <div class="fp-card fp-card-hover p-5">
+          <div class="flex items-center justify-between"><span class="rounded-full bg-brand-lime px-2.5 py-0.5 text-[11px] font-extrabold text-brand-black">${c.yield} Yield</span><span class="text-[11px] font-semibold text-neutral-500">${c.status}</span></div>
+          <h3 class="mt-3 text-sm font-extrabold">${c.name}</h3>
+          <div class="mt-3 space-y-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-neutral-500 dark:text-neutral-400">Managed AUM</span><span class="sensitive-val font-mono font-bold">${formatGBP(c.aum)}</span></div>
+            <div class="flex justify-between"><span class="text-neutral-500 dark:text-neutral-400">HMRC VAT Escrow</span><span class="sensitive-val font-mono font-bold">${formatGBP(c.vatReserve)}</span></div>
+          </div>
+          <button type="button" onclick="allocateClientCapital('${c.id}')" class="mt-4 w-full rounded-full bg-brand-black py-2 text-xs font-bold text-brand-lime transition hover:opacity-90 dark:bg-brand-lime dark:text-brand-black">+ Allocate £25,000</button>
+        </div>
+      `).join('');
+      applyPrivacy();
+    }
+
+    function renderDevConsole() {
+      const logEl = document.getElementById('rtkActionLog');
+      logEl.innerHTML = storeState.auditLog.length === 0
+        ? '<p class="text-neutral-500">Interact with any control to inspect dispatched actions.</p>'
+        : storeState.auditLog.map((a) => `
+          <div class="rounded-2xl bg-brand-beige/70 p-2.5 text-brand-black dark:bg-neutral-800 dark:text-brand-white">
+            <div class="flex items-center justify-between font-bold"><span class="text-emerald-700 dark:text-brand-lime">${a.type}</span><span class="text-[11px] opacity-70">${a.time}</span></div>
+            <div class="mt-1 truncate text-[11px] opacity-80">${JSON.stringify(a.payload)}</div>
+          </div>
+        `).join('');
+
+      document.querySelectorAll('.slice-btn').forEach((btn) => {
+        const active = btn.dataset.slice === storeState.activeSliceTab;
+        btn.className = 'slice-btn rounded-full px-2.5 py-1 text-[11px] font-bold ' + (active ? 'bg-brand-lime text-brand-black' : 'bg-brand-beige text-brand-black dark:bg-neutral-800 dark:text-neutral-300');
+      });
+
+      const sliceMap = {
+        auth: { isAuthenticated: storeState.isAuthenticated, user: storeState.auth.user },
+        finance: { totalBalance: storeState.finance.totalBalance, monthlyIncome: storeState.finance.monthlyIncome, monthlySpend: storeState.finance.monthlySpend, budgetsCount: storeState.finance.budgets.length, transactionsCount: storeState.finance.transactions.length },
+        cards: storeState.cards,
+        theme: storeState.theme,
+        api: storeState.lastApiOutput
+      };
+      document.getElementById('storeJsonViewer').textContent = JSON.stringify(sliceMap[storeState.activeSliceTab], null, 2);
+    }
+
+    // =========================================================================
+    // 10. EVENT HANDLERS
+    // =========================================================================
+    function toggleFreeze(cardId) {
+      const card = storeState.cards.find((c) => c.id === cardId);
+      if (!card) return;
+      card.frozen = !card.frozen;
+      dispatchAction('cards/toggleFreezeCard', { cardId, frozen: card.frozen });
+      renderCards();
+      showToast(`${card.bank} ${card.frozen ? 'frozen' : 'unfrozen'}`);
+    }
+
+    function selectContact(idx) {
+      const c = storeState.finance.contacts[idx];
+      if (!c) return;
+      document.getElementById('txRecipient').value = c.name;
+      document.getElementById('txSortCode').value = c.sortCode;
+      document.getElementById('txAccountNo').value = c.accountNo;
+      showToast(`Selected ${c.name} (${c.bank})`);
+    }
+
+    function updateBudget(id, val) {
+      const target = storeState.finance.budgets.find((b) => b.id === id);
+      if (!target) return;
+      target.limit = Number(val);
+      dispatchAction('budgets/updateLimit', { id, category: target.category, limit: target.limit });
+      renderBudgets();
+      renderStaticRadialBlob();
+    }
+
+    function topUpPot(potId) {
+      const pot = storeState.finance.pots.find((p) => p.id === potId);
+      if (!pot) return;
+      pot.saved += 50;
+      storeState.finance.totalBalance -= 50;
+      storeState.finance.transactions.unshift({ id: 'tx-pot-' + Date.now(), merchant: `Savings Pot · ${pot.name}`, category: 'Investments', amount: -50, status: 'Completed', date: new Date().toISOString().slice(0, 10), reference: 'Instant Pot Top-Up' });
+      dispatchAction('pots/topUp', { potId, name: pot.name, amountGBP: 50 });
+      renderPots();
+      renderKpis();
+      renderTransactions();
+      showToast(`Added £50.00 to ${pot.name}`);
+    }
+
+    function allocateClientCapital(clientId) {
+      const c = storeState.finance.clients.find((x) => x.id === clientId);
+      if (!c) return;
+      c.aum += 25000;
+      dispatchAction('clientPortal/allocateCapital', { clientId, name: c.name, addedGBP: 25000 });
+      renderClientPortal();
+      renderCharts();
+      showToast(`Allocated £25,000 to ${c.name}`);
+    }
+
+    function switchRole(role) {
+      const u = storeState.auth.user;
+      u.role = role;
+      u.uniqueId = generateUniqueUserId(u.email, u.phone, role);
+      u.provider = role === 'client' ? 'Wealth Director' : role === 'developer' ? 'Engineering' : 'Personal Account';
+      storeState.activeView = role;
+      dispatchAction('auth/switchActiveRole', { role, uniqueId: u.uniqueId });
+      renderProfile();
+      renderNavigation();
+      showToast(`Switched to ${u.provider}`);
+    }
+
+    function updateSignupPreviewId() {
+      document.getElementById('liveSignupUniqueId').textContent = generateUniqueUserId(
+        document.getElementById('suEmail').value,
+        document.getElementById('suPhone').value,
+        document.getElementById('suRole').value
+      );
+      document.getElementById('landingLiveUniqueId').textContent = generateUniqueUserId(
+        document.getElementById('lsuEmail').value,
+        document.getElementById('lsuPhone').value,
+        document.getElementById('lsuRole').value
+      );
+    }
+
+    // Landing Auth Controls
+    document.getElementById('landingQuickEnterBtn').addEventListener('click', () => focusLandingTab('login'));
+    document.getElementById('heroEnterDemoBtn').addEventListener('click', () => focusLandingTab('signup'));
+    document.getElementById('backToLandingBtn').addEventListener('click', signOutToLanding);
+    document.getElementById('sidebarLandingBtn').addEventListener('click', signOutToLanding);
+    document.getElementById('triggerReloadBtn').addEventListener('click', () => triggerReloadAnimation('Refreshing UK Accounts...', () => showToast('Accounts synced with UK Faster Payments')));
+
+    document.getElementById('landingTabLogin').addEventListener('click', () => focusLandingTab('login'));
+    document.getElementById('landingTabSignup').addEventListener('click', () => focusLandingTab('signup'));
+    document.getElementById('landingTabLink').addEventListener('click', () => focusLandingTab('link'));
+
+    document.getElementById('fillDefaultCredsBtn').addEventListener('click', () => {
+      document.getElementById('loginUsername').value = 'admin';
+      document.getElementById('loginPassword').value = 'admin';
+      document.getElementById('loginErrorMsg').classList.add('hidden');
+    });
+
+    document.getElementById('toggleLoginPassBtn').addEventListener('click', () => {
+      const inp = document.getElementById('loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    document.getElementById('toggleSignupPassBtn').addEventListener('click', () => {
+      const inp = document.getElementById('lsuPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    document.getElementById('lsuPassword').addEventListener('input', updatePasswordStrengthUI);
+
+    document.getElementById('credentialsLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const userVal = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const passVal = document.getElementById('loginPassword').value;
+      if (userVal === 'admin' && passVal === 'admin') {
+        document.getElementById('loginErrorMsg').classList.add('hidden');
+        enterAppWithRole('user');
+      } else {
+        document.getElementById('loginErrorMsg').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('landingGoogleBtn').addEventListener('click', () => {
+      const email = 'priya.patel.uk@gmail.com';
+      const phone = '+44 7700 900771';
+      const uid = generateUniqueUserId(email, phone, 'user');
+      storeState.isAuthenticated = true;
+      storeState.auth.user = { name: 'Priya Patel', email, phone, role: 'user', provider: 'Google Account', sortCode: '20-00-00', accountNo: '74829102', initials: 'PP', uniqueId: uid };
+      storeState.activeView = 'user';
+      renderProfile();
+      showScreen('app', 'Authenticating with Google UK...');
+    });
+
+    document.getElementById('landingSignupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pw = document.getElementById('lsuPassword').value;
+      if (!evaluatePasswordStrength(pw).isStrong) {
+        document.getElementById('signupPwError').classList.remove('hidden');
+        return;
+      }
+      const name = document.getElementById('lsuName').value.trim();
+      const email = document.getElementById('lsuEmail').value.trim();
+      const phone = document.getElementById('lsuPhone').value.trim();
+      const role = document.getElementById('lsuRole').value;
+      const uid = generateUniqueUserId(email, phone, role);
+      const initials = name.split(' ').map((x) => x[0]).join('').slice(0, 2).toUpperCase() || 'UK';
+      storeState.isAuthenticated = true;
+      storeState.auth.user = { name, email, phone, role, provider: 'Online UK Account', sortCode: '04-00-04', accountNo: String(Math.floor(10000000 + Math.random() * 89999999)), initials, uniqueId: uid };
+      storeState.activeView = role;
+      renderProfile();
+      showScreen('app', `Issuing UK Account ${uid}...`);
+    });
+
+    document.getElementById('landingLinkBankForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bank = document.getElementById('linkBankProvider').value;
+      const sortCode = document.getElementById('linkSortCode').value.trim();
+      const accNo = document.getElementById('linkAccNo').value.trim();
+      const email = document.getElementById('linkEmail').value.trim();
+      const uid = generateUniqueUserId(email, '+44 7700 900124', 'user');
+      const last4 = accNo.slice(-4).padStart(4, '0');
+      storeState.cards.unshift({
+        id: 'c-linked-' + Date.now(),
+        bank: `${bank} (Linked)`,
+        network: 'Visa',
+        pan: `4539 1029 8842 ${last4}`,
+        last4,
+        cvv: '412',
+        expiry: '11/29',
+        balance: 9420.00,
+        variant: 'lime',
+        frozen: false
+      });
+      storeState.finance.totalBalance += 9420.00;
+      storeState.isAuthenticated = true;
+      storeState.auth.user = { name: 'Oliver Kensington', email, phone: '+44 7700 900124', role: 'user', provider: `${bank} Linked`, sortCode, accountNo: accNo, initials: 'OK', uniqueId: uid };
+      storeState.activeView = 'user';
+      renderProfile();
+      renderCards();
+      renderKpis();
+      showScreen('app', `Linking ${bank} via Open Banking UK...`);
+    });
+
+    // Radial Mode Toggle
+    document.getElementById('radialModeRoseBtn').addEventListener('click', () => {
+      storeState.radialMode = 'rose';
+      document.getElementById('radialModeRoseBtn').className = 'rounded-full bg-brand-black px-2.5 py-1 text-brand-lime';
+      document.getElementById('radialModeRingsBtn').className = 'rounded-full px-2.5 py-1 text-neutral-600 dark:text-neutral-300';
+      renderStaticRadialBlob();
+    });
+    document.getElementById('radialModeRingsBtn').addEventListener('click', () => {
+      storeState.radialMode = 'rings';
+      document.getElementById('radialModeRingsBtn').className = 'rounded-full bg-brand-black px-2.5 py-1 text-brand-lime';
+      document.getElementById('radialModeRoseBtn').className = 'rounded-full px-2.5 py-1 text-neutral-600 dark:text-neutral-300';
+      renderStaticRadialBlob();
+    });
+
+    // Legal Modal
+    document.querySelectorAll('.legal-tab-btn').forEach((btn) => btn.addEventListener('click', () => openLegalModal(btn.dataset.legal)));
+    const closeLegal = () => {
+      document.getElementById('legalModal').classList.add('hidden');
+      document.getElementById('legalModal').classList.remove('flex');
+    };
+    document.getElementById('closeLegalModalBtn').addEventListener('click', closeLegal);
+    document.getElementById('acceptLegalBtn').addEventListener('click', () => { closeLegal(); showToast('Privacy preferences saved'); });
+
+    // Dashboard Controls
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        storeState.activeView = btn.dataset.view;
+        dispatchAction('router/navigate', { view: storeState.activeView });
+        renderNavigation();
+      });
+    });
+    document.querySelectorAll('.role-pill').forEach((btn) => btn.addEventListener('click', () => switchRole(btn.dataset.role)));
+    document.querySelectorAll('.theme-btn').forEach((btn) => btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true)));
+
+    document.getElementById('toggleRippleBtn').addEventListener('click', () => {
+      storeState.theme.cursorRipple = !storeState.theme.cursorRipple;
+      document.getElementById('rippleStatusText').textContent = storeState.theme.cursorRipple ? 'Ripple On' : 'Ripple Off';
+      dispatchAction('theme/toggleCursorRipple', { enabled: storeState.theme.cursorRipple });
+    });
+
+    document.getElementById('privacyToggleBtn').addEventListener('click', () => {
+      storeState.privacyHidden = !storeState.privacyHidden;
+      applyPrivacy();
+      showToast(storeState.privacyHidden ? 'Balances hidden' : 'Balances visible');
+    });
+
+    document.getElementById('copyIdBtn').addEventListener('click', () => {
+      const id = storeState.auth.user.uniqueId;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(id).catch(() => {});
+      showToast(`Copied ${id}`);
+    });
+
+    document.getElementById('notifBellBtn').addEventListener('click', () => document.getElementById('notifPopover').classList.toggle('hidden'));
+    document.getElementById('markReadBtn').addEventListener('click', () => {
+      storeState.notifications.forEach((n) => { n.unread = false; });
+      renderNotifications();
+      showToast('All alerts marked as read');
+    });
+
+    document.getElementById('toggleCardNumbersBtn').addEventListener('click', () => {
+      storeState.revealCardPan = !storeState.revealCardPan;
+      document.getElementById('toggleCardNumbersBtn').textContent = storeState.revealCardPan ? 'Hide PAN' : 'Reveal PAN';
+      renderCards();
+    });
+
+    document.getElementById('tabBudgetsBtn').addEventListener('click', () => {
+      storeState.budgetTab = 'budgets';
+      document.getElementById('budgetPanelHeading').textContent = 'Budgets';
+      document.getElementById('budgetList').classList.remove('hidden');
+      document.getElementById('potsList').classList.add('hidden');
+      document.getElementById('tabBudgetsBtn').className = 'rounded-full bg-brand-black px-3 py-1 text-brand-lime';
+      document.getElementById('tabPotsBtn').className = 'rounded-full px-3 py-1 text-neutral-600 dark:text-neutral-300';
+    });
+
+    document.getElementById('tabPotsBtn').addEventListener('click', () => {
+      storeState.budgetTab = 'pots';
+      document.getElementById('budgetPanelHeading').textContent = 'UK Pots';
+      document.getElementById('budgetList').classList.add('hidden');
+      document.getElementById('potsList').classList.remove('hidden');
+      document.getElementById('tabPotsBtn').className = 'rounded-full bg-brand-black px-3 py-1 text-brand-lime';
+      document.getElementById('tabBudgetsBtn').className = 'rounded-full px-3 py-1 text-neutral-600 dark:text-neutral-300';
+      renderPots();
+    });
+
+    document.querySelectorAll('.tf-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        storeState.timeframe = btn.dataset.range;
+        document.querySelectorAll('.tf-btn').forEach((b) => {
+          const active = b.dataset.range === storeState.timeframe;
+          b.className = 'tf-btn rounded-full px-3 py-1 text-xs font-bold transition ' + (active ? 'bg-brand-black text-brand-lime' : 'text-neutral-600 dark:text-neutral-300');
+        });
+        dispatchAction('analytics/setTimeframe', { range: storeState.timeframe });
+        renderCharts();
+      });
+    });
+
+    document.getElementById('quickTransferForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const recipient = document.getElementById('txRecipient').value.trim();
+      const sortCode = document.getElementById('txSortCode').value.trim();
+      const amount = Number(document.getElementById('txAmount').value);
+      const ref = document.getElementById('txReference').value.trim() || `FPS ${sortCode}`;
+      if (!recipient || !amount || amount <= 0) return;
+
+      const tx = { id: 'tx-fps-' + Date.now(), merchant: recipient, category: 'Payroll', amount: -Math.abs(amount), status: 'Completed', date: new Date().toISOString().slice(0, 10), reference: ref };
+      storeState.finance.transactions.unshift(tx);
+      storeState.finance.totalBalance += tx.amount;
+      storeState.finance.monthlySpend += Math.abs(amount);
+      dispatchAction('finance/executeQuickTransfer/fulfilled', tx);
+      renderKpis();
+      renderTransactions();
+      showToast(`Sent ${formatGBP(amount)} to ${recipient}`);
+    });
+
+    document.getElementById('txSearchInput').addEventListener('input', renderTransactions);
+    document.getElementById('txCategoryFilter').addEventListener('change', (e) => {
+      storeState.selectedCategory = e.target.value;
+      renderStaticRadialBlob();
+      renderWindRoseLegend();
+      renderTransactions();
+    });
+    document.querySelectorAll('th[data-sort]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const field = th.dataset.sort;
+        storeState.sortDir = storeState.sortField === field && storeState.sortDir === 'desc' ? 'asc' : 'desc';
+        storeState.sortField = field;
+        renderTransactions();
+      });
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const header = 'ID,Merchant,Category,Date,Status,Amount_GBP,Reference\n';
+      const rows = storeState.finance.transactions.map((t) => `${t.id},"${t.merchant}",${t.category},${t.date},${t.status},${t.amount},"${t.reference}"`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'finpulse-uk-transactions.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      dispatchAction('finance/exportCsv', { rows: storeState.finance.transactions.length });
+      showToast('Exported UK transactions CSV');
+    });
+
+    // Modals
+    const authModal = document.getElementById('authModal');
+    const toggleAuthModal = (open) => {
+      authModal.classList.toggle('hidden', !open);
+      authModal.classList.toggle('flex', open);
+      if (open) updateSignupPreviewId();
+    };
+    document.getElementById('openAuthModalBtn').addEventListener('click', () => toggleAuthModal(true));
+    document.getElementById('closeAuthModalBtn').addEventListener('click', () => toggleAuthModal(false));
+    document.getElementById('closeAuthModalBtnDesktop').addEventListener('click', () => toggleAuthModal(false));
+
+    ['suEmail', 'suPhone', 'suRole', 'lsuEmail', 'lsuPhone', 'lsuRole'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateSignupPreviewId);
+    });
+
+    document.querySelectorAll('.demo-login-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const role = btn.dataset.demoRole;
+        const p = DEMO_PROFILES[role];
+        storeState.isAuthenticated = true;
+        storeState.auth.user = { ...p, uniqueId: generateUniqueUserId(p.email, p.phone, role) };
+        storeState.activeView = role;
+        dispatchAction('auth/loginDemo/fulfilled', { role, uniqueId: storeState.auth.user.uniqueId });
+        renderProfile();
+        renderNavigation();
+        toggleAuthModal(false);
+        showToast(`Welcome back, ${p.name}`);
+      });
+    });
+
+    document.getElementById('googleOAuthBtn').addEventListener('click', () => {
+      const email = 'priya.patel.uk@gmail.com';
+      const phone = '+44 7700 900771';
+      const role = document.getElementById('suRole').value;
+      const uid = generateUniqueUserId(email, phone, role);
+      storeState.isAuthenticated = true;
+      storeState.auth.user = { name: 'Priya Patel', email, phone, role, provider: 'Google Account', sortCode: '20-00-00', accountNo: '74829102', initials: 'PP', uniqueId: uid };
+      storeState.activeView = role;
+      dispatchAction('auth/googleLogin/fulfilled', { email, uniqueId: uid });
+      renderProfile();
+      renderNavigation();
+      toggleAuthModal(false);
+      showToast('Signed in as Priya Patel');
+    });
+
+    document.getElementById('signupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('suName').value.trim();
+      const email = document.getElementById('suEmail').value.trim();
+      const phone = document.getElementById('suPhone').value.trim();
+      const role = document.getElementById('suRole').value;
+      const uid = generateUniqueUserId(email, phone, role);
+      const initials = name.split(' ').map((x) => x[0]).join('').slice(0, 2).toUpperCase() || 'UK';
+      storeState.isAuthenticated = true;
+      storeState.auth.user = { name, email, phone, role, provider: 'Verified Member', sortCode: '04-00-04', accountNo: String(Math.floor(10000000 + Math.random() * 89999999)), initials, uniqueId: uid };
+      storeState.activeView = role;
+      dispatchAction('auth/signupUser/fulfilled', { name, email, phone, uniqueId: uid });
+      renderProfile();
+      renderNavigation();
+      toggleAuthModal(false);
+      showToast(`Account created · ${uid}`);
+    });
+
+    const addCardModal = document.getElementById('addCardModal');
+    const toggleAddCardModal = (open) => {
+      addCardModal.classList.toggle('hidden', !open);
+      addCardModal.classList.toggle('flex', open);
+    };
+    document.getElementById('openAddCardModalBtn').addEventListener('click', () => toggleAddCardModal(true));
+    document.getElementById('closeAddCardModalBtn').addEventListener('click', () => toggleAddCardModal(false));
+    document.getElementById('addCardForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const last4 = document.getElementById('cardLast4').value.trim().slice(-4) || '1024';
+      const newCard = { id: 'c-' + Date.now(), bank: document.getElementById('cardBank').value.trim(), network: document.getElementById('cardNetwork').value, variant: document.getElementById('cardVariant').value, balance: Number(document.getElementById('cardBalance').value), pan: `4539 7710 2841 ${last4}`, last4, cvv: String(Math.floor(100 + Math.random() * 899)), expiry: '10/29', frozen: false };
+      storeState.cards.unshift(newCard);
+      storeState.finance.totalBalance += newCard.balance;
+      dispatchAction('cards/addLinkedCard', newCard);
+      renderCards();
+      renderKpis();
+      toggleAddCardModal(false);
+      showToast(`Added ${newCard.bank} (•••• ${newCard.last4})`);
+    });
+
+    // Dev Console Controls
+    document.querySelectorAll('.slice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => { storeState.activeSliceTab = btn.dataset.slice; renderDevConsole(); });
+    });
+    document.getElementById('clearLogBtn').addEventListener('click', () => {
+      storeState.auditLog = [];
+      document.getElementById('actionBadge').textContent = '0';
+      renderDevConsole();
+    });
+    document.getElementById('runGraphQLBtn').addEventListener('click', () => {
+      storeState.activeSliceTab = 'api';
+      storeState.lastApiOutput = {
+        protocol: 'GraphQL POST /graphql',
+        operation: 'query GetUkDashboard($role: String!)',
+        variables: { role: storeState.auth.user.role },
+        data: { ukDashboard: { currency: 'GBP', totalBalance: storeState.finance.totalBalance, monthlyIncome: storeState.finance.monthlyIncome, monthlySpend: storeState.finance.monthlySpend, activeCards: storeState.cards.length } }
+      };
+      dispatchAction('finance/fetchUkDashboardGraphQL/fulfilled', { role: storeState.auth.user.role });
+      showToast('Executed GraphQL GetUkDashboard query');
+    });
+    document.getElementById('runAxiosBtn').addEventListener('click', () => {
+      storeState.activeSliceTab = 'api';
+      storeState.lastApiOutput = {
+        protocol: 'Axios GET /api/v1/finance/uk-rates',
+        headers: { 'X-User-Unique-Id': storeState.auth.user.uniqueId, 'X-Region': 'en-GB' },
+        status: 200,
+        data: { gbpUsd: 1.27, gbpEur: 1.19, boeBaseRate: 4.5, fpsRailStatus: 'Operational' }
+      };
+      dispatchAction('financeApi/getUkMarketRates/fulfilled', { status: 200 });
+      showToast('Axios GET /api/v1/finance/uk-rates -> 200 OK');
+    });
+
+    // Scroll reveal observer for landing page sections
+    function initScrollReveal() {
+      const nodes = document.querySelectorAll('.reveal-up');
+      if (!('IntersectionObserver' in window)) {
+        nodes.forEach((n) => n.classList.add('is-visible'));
+        return;
+      }
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add('is-visible');
+        });
+      }, { threshold: 0.1 });
+      nodes.forEach((n) => obs.observe(n));
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      let savedTheme = 'system';
+      try { savedTheme = localStorage.getItem('finpulse_uk_theme') || 'system'; } catch (_) {}
+      applyTheme(savedTheme, false);
+
+      document.querySelectorAll('.tf-btn').forEach((b) => {
+        const active = b.dataset.range === storeState.timeframe;
+        b.className = 'tf-btn rounded-full px-3 py-1 text-xs font-bold transition ' + (active ? 'bg-brand-black text-brand-lime' : 'text-neutral-600 dark:text-neutral-300');
+      });
+
+      renderProfile();
+      renderKpis();
+      renderWindRoseLegend();
+      renderStaticRadialBlob();
+      renderCards();
+      renderContacts();
+      renderBudgets();
+      renderTransactions();
+      renderClientPortal();
+      renderNotifications();
+      updateSignupPreviewId();
+      initThreeLandingBg();
+      initScrollReveal();
+      dispatchAction('app/initialized', { authGated: true, region: 'en-GB' });
+      if (window.lucide) window.lucide.createIcons();
+
+      setTimeout(() => document.getElementById('reloadOverlay').classList.add('is-hidden'), 460);
+    });
+  </script>
+</body>
+</html>
