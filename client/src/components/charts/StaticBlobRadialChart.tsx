@@ -95,7 +95,7 @@ export function StaticBlobRadialChart({
 
       <CardContent>
         <div className="relative flex h-72 w-full items-center justify-center">
-          <svg viewBox="-24 0 408 300" className="h-full w-full max-w-[408px] overflow-visible">
+          <svg viewBox="-24 0 408 300" className="h-full w-full max-w-102 overflow-visible">
             {mode === 'blob' ? (
               <>
                 {[0.4, 0.7, 1].map((ratio) => (
